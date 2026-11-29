@@ -4,13 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
-import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
 import 'package:immoplus/app/core/network/utils/constants.dart';
 import 'package:immoplus/app/data/models/auth/customer_registration_body.dart';
 import 'package:immoplus/app/data/models/auth/phone_challenge_models.dart';
 import 'package:immoplus/app/data/models/remote/files/file_data_model.dart';
 import 'package:immoplus/app/features/account/widgets/general_condition_page.dart';
+import 'package:immoplus/app/features/registration/widgets/cgu_checkbox.dart';
 import 'package:immoplus/app/logic/authentification/registration_cubit.dart';
 import 'package:immoplus/app/logic/authentification/registration_cubit_state.dart';
 import 'package:immoplus/app/modules/files_uploader.dart/file_uploader_controller.dart';
@@ -428,50 +428,18 @@ class _CustomerRegistrationState extends State<CustomerRegistration> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ValueListenableBuilder<bool>(
-                    valueListenable: _cguNotifier,
-                    builder: (BuildContext context, bool value, child) {
-                      return Row(
-                        children: [
-                          GestureDetector(
-                            onTap: () {
-                              _cguNotifier.value = !_cguNotifier.value;
-                            },
-                            child: Icon(
-                              value
-                                  ? Iconsax.tick_circle
-                                  : Iconsax.record_circle,
-                              size: 24,
-                              color: value
-                                  ? Theme.of(context).colorScheme.primary
-                                  : AppColors.immoTextSecondary,
-                            ),
-                          ),
-                          const Gap(8),
-                          Text("j'approuve les"),
-                          TextButton(
-                              onPressed: () {
-                                showModalBottomSheet(
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(20)),
-                                  isScrollControlled: true,
-                                  useRootNavigator: true,
-                                  showDragHandle: true,
-                                  context: context,
-                                  builder: (context) =>
-                                      const FractionallySizedBox(
-                                          heightFactor: 0.9,
-                                          child: GeneralConditionPage()),
-                                );
-                              },
-                              child: Text(
-                                'Termes & conditions',
-                                style: AppTypography.font(
-                                    color:
-                                        Theme.of(context).colorScheme.primary),
-                              )),
-                          const Gap(10),
-                        ],
+                  CguCheckbox(
+                    cguNotifier: _cguNotifier,
+                    onTermsTap: () {
+                      showModalBottomSheet(
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20)),
+                        isScrollControlled: true,
+                        useRootNavigator: true,
+                        showDragHandle: true,
+                        context: context,
+                        builder: (context) => const FractionallySizedBox(
+                            heightFactor: 0.9, child: GeneralConditionPage()),
                       );
                     },
                   ),
