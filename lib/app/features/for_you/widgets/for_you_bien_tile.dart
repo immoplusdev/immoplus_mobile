@@ -96,7 +96,7 @@ class ForYouBienTile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
         ],
-        const Gap(12),
+        const Gap(8),
         if (bien.price != null)
           RichText(
             text: TextSpan(

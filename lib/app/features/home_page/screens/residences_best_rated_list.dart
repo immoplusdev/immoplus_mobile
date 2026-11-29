@@ -12,6 +12,7 @@ import 'package:immoplus/app/data/enums/ad_placement.dart';
 import 'package:immoplus/app/data/enums/ad_type.dart';
 import 'package:immoplus/app/data/enums/order_dir.dart';
 import 'package:immoplus/app/logic/ads/ads_cubit.dart';
+import 'package:immoplus/app/features/home_page/screens/residences_list.dart';
 import 'package:immoplus/app/widgets/ads/ad_widget.dart';
 import 'package:immoplus/app/data/models/remote/ads/ad_campaign_model.dart';
 import 'package:immoplus/app/data/models/remote/residence/residence_model.dart';
@@ -166,7 +167,8 @@ class _ResidencesBestRatedListState extends State<ResidencesBestRatedList>
         ),
         const Gap(12),
         SizedBox(
-          height: compactResidenceCardHeight,
+          height: ResidencesHorizontalListByLocation.computeCarouselHeight(
+              _bestRatedResidences),
           child: _buildContent(),
         ),
         if (!_isLoading &&

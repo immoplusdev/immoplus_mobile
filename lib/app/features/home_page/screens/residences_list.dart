@@ -425,6 +425,23 @@ class ResidencesHorizontalListByLocation extends StatelessWidget {
     required this.residences,
   });
 
+  static double computeCarouselHeight(List<ResidenceModel> residences) {
+    bool hasWeekendLine = false;
+    bool hasDiscountBadge = false;
+    for (final res in residences) {
+      if (res.weekendNightlyPrice != null && res.weekendNightlyPrice! > 0) {
+        hasWeekendLine = true;
+      }
+      if (res.weeklyDiscountPercent != null && res.weeklyDiscountPercent! > 0) {
+        hasDiscountBadge = true;
+      }
+    }
+    double height = compactResidenceCardHeight;
+    if (hasWeekendLine) height += 20.0;
+    if (hasDiscountBadge) height += 26.0;
+    return height;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -463,7 +480,7 @@ class ResidencesHorizontalListByLocation extends StatelessWidget {
         ),
         const Gap(12),
         SizedBox(
-          height: compactResidenceCardHeight,
+          height: computeCarouselHeight(residences),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: residences.length,
