@@ -29,6 +29,25 @@ class ForYouResidenceTile extends StatelessWidget {
       residence.weekendNightlyPrice != null &&
       residence.weekendNightlyPrice! > 0;
 
+  bool get _hasRating =>
+      residence.averageRating != null && residence.averageRating! > 0;
+
+  bool get _hasWeeklyDiscount =>
+      residence.weeklyDiscountPercent != null &&
+      residence.weeklyDiscountPercent! > 0;
+
+  String get _weeklyDiscountLabel {
+    final pct = residence.weeklyDiscountPercent!;
+    final pctStr = pct == pct.roundToDouble()
+        ? pct.toInt().toString()
+        : pct.toStringAsFixed(1);
+    final minNights = (residence.weeklyDiscountMinNights != null &&
+            residence.weeklyDiscountMinNights! > 0)
+        ? residence.weeklyDiscountMinNights!
+        : 7;
+    return '-$pctStr% dès $minNights nuits';
+  }
+
   String get _advanceNoticeLabel {
     final days = residence.advanceNoticeDays;
     return days == 1
@@ -160,18 +179,14 @@ class ForYouResidenceTile extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        if (residence.location != null) ...[
+        if (_hasRating ||
+            (residence.location != null &&
+                residence.location!.trim().isNotEmpty)) ...[
           const Gap(3),
-          Text(
-            residence.location!,
-            style: AppTypography.font(
-                color: AppColors.immoTextSecondary, fontSize: 13),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          _buildRatingAndLocation(),
         ],
         const Gap(8),
-        if (_hasWeekendPrice && residence.isWeekend) ...[
+        if (_hasWeekendPrice && residence.weekendNightlyEnabled) ...[
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -213,7 +228,7 @@ class ForYouResidenceTile extends StatelessWidget {
               ),
             ),
           ],
-        ] else if (_hasWeekendPrice && !residence.isWeekend) ...[
+        ] else if (_hasWeekendPrice && !residence.weekendNightlyEnabled) ...[
           if (residence.pricePerNight != null)
             RichText(
               text: TextSpan(
@@ -278,7 +293,92 @@ class ForYouResidenceTile extends StatelessWidget {
               ],
             ),
           ),
+        if (_hasWeeklyDiscount) ...[
+          const Gap(4),
+          _buildWeeklyDiscountBadge(),
+        ],
       ],
+    );
+  }
+
+  Widget _buildRatingAndLocation() {
+    final hasLocation =
+        residence.location != null && residence.location!.trim().isNotEmpty;
+    final reviewsCount = residence.totalReviews;
+
+    return Row(
+      children: [
+        if (_hasRating) ...[
+          Icon(
+            Iconsax.star1,
+            size: 13,
+            color: AppColors.primary,
+          ),
+          const Gap(3),
+          Text(
+            residence.averageRating!.toStringAsFixed(1),
+            style: AppTypography.font(
+              fontWeight: FontWeight.w700,
+              fontSize: 12,
+              color: AppColors.black87,
+            ),
+          ),
+          if (reviewsCount != null && reviewsCount > 0) ...[
+            const Gap(2),
+            Text(
+              '($reviewsCount avis)',
+              style: AppTypography.font(
+                color: AppColors.immoTextSecondary,
+                fontSize: 12,
+              ),
+            ),
+          ],
+          if (hasLocation) ...[
+            const Gap(4),
+            Text(
+              '·',
+              style: AppTypography.font(
+                color: AppColors.immoTextSecondary,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
+            ),
+            const Gap(4),
+          ],
+        ],
+        if (hasLocation)
+          Expanded(
+            child: Text(
+              residence.location!,
+              style: AppTypography.font(
+                color: AppColors.immoTextSecondary,
+                fontSize: 13,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildWeeklyDiscountBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        _weeklyDiscountLabel,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppTypography.font(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: AppColors.primary,
+        ),
+      ),
     );
   }
 }

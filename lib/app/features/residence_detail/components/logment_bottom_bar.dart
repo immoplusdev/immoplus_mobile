@@ -294,7 +294,7 @@ class StandardBookingBottomBar extends StatelessWidget {
               children: [
                 if (residenceModel.weekendNightlyPrice != null &&
                     residenceModel.weekendNightlyPrice! > 0) ...[
-                  if (residenceModel.isWeekend) ...[
+                  if (residenceModel.weekendNightlyEnabled) ...[
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,

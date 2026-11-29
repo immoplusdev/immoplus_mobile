@@ -43,9 +43,13 @@ class ResidenceModel with _$ResidenceModel {
     @Default(true) bool residenceDisponible,
     @Default(0) num reduction,
     int? weekendNightlyPrice,
-    @Default(false) bool isWeekend,
+    @Default(false) bool weekendNightlyEnabled,
     String? bookingMode,
     int? advanceNoticeDays,
+    int? weeklyDiscountMinNights,
+    num? weeklyDiscountPercent,
+    double? averageRating,
+    int? totalReviews,
     // int? bookingHorizonDays,
 
     /// Montant du séjour pour cette recherche inversée, SANS les frais — présent uniquement dans les payloads reverse-search.

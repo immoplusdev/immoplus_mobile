@@ -52,9 +52,13 @@ mixin _$ResidenceModel {
   bool get residenceDisponible => throw _privateConstructorUsedError;
   num get reduction => throw _privateConstructorUsedError;
   int? get weekendNightlyPrice => throw _privateConstructorUsedError;
-  bool get isWeekend => throw _privateConstructorUsedError;
+  bool get weekendNightlyEnabled => throw _privateConstructorUsedError;
   String? get bookingMode => throw _privateConstructorUsedError;
   int? get advanceNoticeDays => throw _privateConstructorUsedError;
+  int? get weeklyDiscountMinNights => throw _privateConstructorUsedError;
+  num? get weeklyDiscountPercent => throw _privateConstructorUsedError;
+  double? get averageRating => throw _privateConstructorUsedError;
+  int? get totalReviews => throw _privateConstructorUsedError;
 
   /// Montant du séjour pour cette recherche inversée, SANS les frais — présent uniquement dans les payloads reverse-search.
   @JsonKey(name: 'reverse_search_montant')
@@ -122,9 +126,13 @@ abstract class $ResidenceModelCopyWith<$Res> {
       bool residenceDisponible,
       num reduction,
       int? weekendNightlyPrice,
-      bool isWeekend,
+      bool weekendNightlyEnabled,
       String? bookingMode,
       int? advanceNoticeDays,
+      int? weeklyDiscountMinNights,
+      num? weeklyDiscountPercent,
+      double? averageRating,
+      int? totalReviews,
       @JsonKey(name: 'reverse_search_montant') double? reverseSearchMontant,
       @JsonKey(name: 'reverse_search_prix_par_nuit')
       int? reverseSearchPrixParNuit,
@@ -183,9 +191,13 @@ class _$ResidenceModelCopyWithImpl<$Res, $Val extends ResidenceModel>
     Object? residenceDisponible = null,
     Object? reduction = null,
     Object? weekendNightlyPrice = freezed,
-    Object? isWeekend = null,
+    Object? weekendNightlyEnabled = null,
     Object? bookingMode = freezed,
     Object? advanceNoticeDays = freezed,
+    Object? weeklyDiscountMinNights = freezed,
+    Object? weeklyDiscountPercent = freezed,
+    Object? averageRating = freezed,
+    Object? totalReviews = freezed,
     Object? reverseSearchMontant = freezed,
     Object? reverseSearchPrixParNuit = freezed,
     Object? reverseSearchNombreNuits = freezed,
@@ -309,9 +321,9 @@ class _$ResidenceModelCopyWithImpl<$Res, $Val extends ResidenceModel>
           ? _value.weekendNightlyPrice
           : weekendNightlyPrice // ignore: cast_nullable_to_non_nullable
               as int?,
-      isWeekend: null == isWeekend
-          ? _value.isWeekend
-          : isWeekend // ignore: cast_nullable_to_non_nullable
+      weekendNightlyEnabled: null == weekendNightlyEnabled
+          ? _value.weekendNightlyEnabled
+          : weekendNightlyEnabled // ignore: cast_nullable_to_non_nullable
               as bool,
       bookingMode: freezed == bookingMode
           ? _value.bookingMode
@@ -320,6 +332,22 @@ class _$ResidenceModelCopyWithImpl<$Res, $Val extends ResidenceModel>
       advanceNoticeDays: freezed == advanceNoticeDays
           ? _value.advanceNoticeDays
           : advanceNoticeDays // ignore: cast_nullable_to_non_nullable
+              as int?,
+      weeklyDiscountMinNights: freezed == weeklyDiscountMinNights
+          ? _value.weeklyDiscountMinNights
+          : weeklyDiscountMinNights // ignore: cast_nullable_to_non_nullable
+              as int?,
+      weeklyDiscountPercent: freezed == weeklyDiscountPercent
+          ? _value.weeklyDiscountPercent
+          : weeklyDiscountPercent // ignore: cast_nullable_to_non_nullable
+              as num?,
+      averageRating: freezed == averageRating
+          ? _value.averageRating
+          : averageRating // ignore: cast_nullable_to_non_nullable
+              as double?,
+      totalReviews: freezed == totalReviews
+          ? _value.totalReviews
+          : totalReviews // ignore: cast_nullable_to_non_nullable
               as int?,
       reverseSearchMontant: freezed == reverseSearchMontant
           ? _value.reverseSearchMontant
@@ -421,9 +449,13 @@ abstract class _$$ResidenceModelImplCopyWith<$Res>
       bool residenceDisponible,
       num reduction,
       int? weekendNightlyPrice,
-      bool isWeekend,
+      bool weekendNightlyEnabled,
       String? bookingMode,
       int? advanceNoticeDays,
+      int? weeklyDiscountMinNights,
+      num? weeklyDiscountPercent,
+      double? averageRating,
+      int? totalReviews,
       @JsonKey(name: 'reverse_search_montant') double? reverseSearchMontant,
       @JsonKey(name: 'reverse_search_prix_par_nuit')
       int? reverseSearchPrixParNuit,
@@ -483,9 +515,13 @@ class __$$ResidenceModelImplCopyWithImpl<$Res>
     Object? residenceDisponible = null,
     Object? reduction = null,
     Object? weekendNightlyPrice = freezed,
-    Object? isWeekend = null,
+    Object? weekendNightlyEnabled = null,
     Object? bookingMode = freezed,
     Object? advanceNoticeDays = freezed,
+    Object? weeklyDiscountMinNights = freezed,
+    Object? weeklyDiscountPercent = freezed,
+    Object? averageRating = freezed,
+    Object? totalReviews = freezed,
     Object? reverseSearchMontant = freezed,
     Object? reverseSearchPrixParNuit = freezed,
     Object? reverseSearchNombreNuits = freezed,
@@ -609,9 +645,9 @@ class __$$ResidenceModelImplCopyWithImpl<$Res>
           ? _value.weekendNightlyPrice
           : weekendNightlyPrice // ignore: cast_nullable_to_non_nullable
               as int?,
-      isWeekend: null == isWeekend
-          ? _value.isWeekend
-          : isWeekend // ignore: cast_nullable_to_non_nullable
+      weekendNightlyEnabled: null == weekendNightlyEnabled
+          ? _value.weekendNightlyEnabled
+          : weekendNightlyEnabled // ignore: cast_nullable_to_non_nullable
               as bool,
       bookingMode: freezed == bookingMode
           ? _value.bookingMode
@@ -620,6 +656,22 @@ class __$$ResidenceModelImplCopyWithImpl<$Res>
       advanceNoticeDays: freezed == advanceNoticeDays
           ? _value.advanceNoticeDays
           : advanceNoticeDays // ignore: cast_nullable_to_non_nullable
+              as int?,
+      weeklyDiscountMinNights: freezed == weeklyDiscountMinNights
+          ? _value.weeklyDiscountMinNights
+          : weeklyDiscountMinNights // ignore: cast_nullable_to_non_nullable
+              as int?,
+      weeklyDiscountPercent: freezed == weeklyDiscountPercent
+          ? _value.weeklyDiscountPercent
+          : weeklyDiscountPercent // ignore: cast_nullable_to_non_nullable
+              as num?,
+      averageRating: freezed == averageRating
+          ? _value.averageRating
+          : averageRating // ignore: cast_nullable_to_non_nullable
+              as double?,
+      totalReviews: freezed == totalReviews
+          ? _value.totalReviews
+          : totalReviews // ignore: cast_nullable_to_non_nullable
               as int?,
       reverseSearchMontant: freezed == reverseSearchMontant
           ? _value.reverseSearchMontant
@@ -678,9 +730,13 @@ class _$ResidenceModelImpl implements _ResidenceModel {
       this.residenceDisponible = true,
       this.reduction = 0,
       this.weekendNightlyPrice,
-      this.isWeekend = false,
+      this.weekendNightlyEnabled = false,
       this.bookingMode,
       this.advanceNoticeDays,
+      this.weeklyDiscountMinNights,
+      this.weeklyDiscountPercent,
+      this.averageRating,
+      this.totalReviews,
       @JsonKey(name: 'reverse_search_montant') this.reverseSearchMontant,
       @JsonKey(name: 'reverse_search_prix_par_nuit')
       this.reverseSearchPrixParNuit,
@@ -802,11 +858,19 @@ class _$ResidenceModelImpl implements _ResidenceModel {
   final int? weekendNightlyPrice;
   @override
   @JsonKey()
-  final bool isWeekend;
+  final bool weekendNightlyEnabled;
   @override
   final String? bookingMode;
   @override
   final int? advanceNoticeDays;
+  @override
+  final int? weeklyDiscountMinNights;
+  @override
+  final num? weeklyDiscountPercent;
+  @override
+  final double? averageRating;
+  @override
+  final int? totalReviews;
 
   /// Montant du séjour pour cette recherche inversée, SANS les frais — présent uniquement dans les payloads reverse-search.
   @override
@@ -892,12 +956,21 @@ class _$ResidenceModelImpl implements _ResidenceModel {
                 other.reduction == reduction) &&
             (identical(other.weekendNightlyPrice, weekendNightlyPrice) ||
                 other.weekendNightlyPrice == weekendNightlyPrice) &&
-            (identical(other.isWeekend, isWeekend) ||
-                other.isWeekend == isWeekend) &&
+            (identical(other.weekendNightlyEnabled, weekendNightlyEnabled) ||
+                other.weekendNightlyEnabled == weekendNightlyEnabled) &&
             (identical(other.bookingMode, bookingMode) ||
                 other.bookingMode == bookingMode) &&
             (identical(other.advanceNoticeDays, advanceNoticeDays) ||
                 other.advanceNoticeDays == advanceNoticeDays) &&
+            (identical(
+                    other.weeklyDiscountMinNights, weeklyDiscountMinNights) ||
+                other.weeklyDiscountMinNights == weeklyDiscountMinNights) &&
+            (identical(other.weeklyDiscountPercent, weeklyDiscountPercent) ||
+                other.weeklyDiscountPercent == weeklyDiscountPercent) &&
+            (identical(other.averageRating, averageRating) ||
+                other.averageRating == averageRating) &&
+            (identical(other.totalReviews, totalReviews) ||
+                other.totalReviews == totalReviews) &&
             (identical(other.reverseSearchMontant, reverseSearchMontant) ||
                 other.reverseSearchMontant == reverseSearchMontant) &&
             (identical(
@@ -946,9 +1019,13 @@ class _$ResidenceModelImpl implements _ResidenceModel {
         residenceDisponible,
         reduction,
         weekendNightlyPrice,
-        isWeekend,
+        weekendNightlyEnabled,
         bookingMode,
         advanceNoticeDays,
+        weeklyDiscountMinNights,
+        weeklyDiscountPercent,
+        averageRating,
+        totalReviews,
         reverseSearchMontant,
         reverseSearchPrixParNuit,
         reverseSearchNombreNuits,
@@ -1004,9 +1081,13 @@ abstract class _ResidenceModel implements ResidenceModel {
       final bool residenceDisponible,
       final num reduction,
       final int? weekendNightlyPrice,
-      final bool isWeekend,
+      final bool weekendNightlyEnabled,
       final String? bookingMode,
       final int? advanceNoticeDays,
+      final int? weeklyDiscountMinNights,
+      final num? weeklyDiscountPercent,
+      final double? averageRating,
+      final int? totalReviews,
       @JsonKey(name: 'reverse_search_montant')
       final double? reverseSearchMontant,
       @JsonKey(name: 'reverse_search_prix_par_nuit')
@@ -1081,11 +1162,19 @@ abstract class _ResidenceModel implements ResidenceModel {
   @override
   int? get weekendNightlyPrice;
   @override
-  bool get isWeekend;
+  bool get weekendNightlyEnabled;
   @override
   String? get bookingMode;
   @override
   int? get advanceNoticeDays;
+  @override
+  int? get weeklyDiscountMinNights;
+  @override
+  num? get weeklyDiscountPercent;
+  @override
+  double? get averageRating;
+  @override
+  int? get totalReviews;
 
   /// Montant du séjour pour cette recherche inversée, SANS les frais — présent uniquement dans les payloads reverse-search.
   @override

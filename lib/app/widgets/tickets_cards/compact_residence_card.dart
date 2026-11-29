@@ -42,6 +42,27 @@ class _CompactResidenceCardState extends State<CompactResidenceCard> {
   final favoriesUtils = getIt<FavoriesUtils>();
   final ValueNotifier<bool> _liked = ValueNotifier(false);
 
+  double? get _ratingValue =>
+      widget.residence.averageRating ?? widget.residence.score?.toDouble();
+
+  bool get _hasRating => _ratingValue != null && _ratingValue! > 0;
+
+  bool get _hasWeeklyDiscount =>
+      widget.residence.weeklyDiscountPercent != null &&
+      widget.residence.weeklyDiscountPercent! > 0;
+
+  String get _weeklyDiscountLabel {
+    final pct = widget.residence.weeklyDiscountPercent!;
+    final pctStr = pct == pct.roundToDouble()
+        ? pct.toInt().toString()
+        : pct.toStringAsFixed(1);
+    final minNights = (widget.residence.weeklyDiscountMinNights != null &&
+            widget.residence.weeklyDiscountMinNights! > 0)
+        ? widget.residence.weeklyDiscountMinNights!
+        : 7;
+    return '-$pctStr% dès $minNights nuits';
+  }
+
   @override
   void initState() {
     super.initState();
@@ -228,17 +249,10 @@ class _CompactResidenceCardState extends State<CompactResidenceCard> {
             overflow: TextOverflow.ellipsis,
           ),
 
-        // Localisation
-        if (widget.showLocation) ...[
+        // Note moyenne + Avis + Localisation
+        if ((widget.showRating && _hasRating) || widget.showLocation) ...[
           const Gap(3),
-          Text(
-            "${widget.residence.adresse}${widget.residence.communeModel?.name != null ? ', ${widget.residence.communeModel!.name}' : ''}",
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.gray500,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          _buildRatingAndLocation(),
         ],
 
         const Gap(8),
@@ -246,7 +260,7 @@ class _CompactResidenceCardState extends State<CompactResidenceCard> {
         // Prix
         if (widget.residence.weekendNightlyPrice != null &&
             widget.residence.weekendNightlyPrice! > 0) ...[
-          if (widget.residence.isWeekend) ...[
+          if (widget.residence.weekendNightlyEnabled) ...[
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
@@ -349,7 +363,91 @@ class _CompactResidenceCardState extends State<CompactResidenceCard> {
             ),
           ),
         ],
+        if (_hasWeeklyDiscount) ...[
+          const Gap(4),
+          _buildWeeklyDiscountBadge(),
+        ],
       ],
+    );
+  }
+
+  Widget _buildRatingAndLocation() {
+    final locationText =
+        "${widget.residence.adresse}${widget.residence.communeModel?.name != null ? ', ${widget.residence.communeModel!.name}' : ''}"
+            .trim();
+    final hasLocation = widget.showLocation && locationText.isNotEmpty;
+    final showRatingText = widget.showRating && _hasRating;
+    final reviewsCount = widget.residence.totalReviews;
+
+    return Row(
+      children: [
+        if (showRatingText) ...[
+          Icon(
+            Iconsax.star1,
+            size: 13,
+            color: AppColors.primary,
+          ),
+          const Gap(3),
+          Text(
+            _ratingValue!.toStringAsFixed(1),
+            style: AppTypography.bodySmall.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppColors.gray950,
+            ),
+          ),
+          if (reviewsCount != null && reviewsCount > 0) ...[
+            const Gap(2),
+            Text(
+              '($reviewsCount avis)',
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.gray500,
+              ),
+            ),
+          ],
+          if (hasLocation) ...[
+            const Gap(4),
+            Text(
+              '·',
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.gray500,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const Gap(4),
+          ],
+        ],
+        if (hasLocation)
+          Expanded(
+            child: Text(
+              locationText,
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.gray500,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildWeeklyDiscountBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        _weeklyDiscountLabel,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppTypography.font(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: AppColors.primary,
+        ),
+      ),
     );
   }
 

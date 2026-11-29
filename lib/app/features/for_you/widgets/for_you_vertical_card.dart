@@ -26,8 +26,12 @@ class ForYouVerticalCard extends StatelessWidget {
   final int? price;
   final String? currency;
   final int? weekendNightlyPrice;
-  final bool isWeekend;
+  final bool weekendNightlyEnabled;
   final int? advanceNoticeDays;
+  final int? weeklyDiscountMinNights;
+  final num? weeklyDiscountPercent;
+  final double? averageRating;
+  final int? totalReviews;
   final bool isRent;
   final bool isResidence;
   final String? description;
@@ -44,8 +48,12 @@ class ForYouVerticalCard extends StatelessWidget {
     this.price,
     this.currency,
     this.weekendNightlyPrice,
-    this.isWeekend = false,
+    this.weekendNightlyEnabled = false,
     this.advanceNoticeDays,
+    this.weeklyDiscountMinNights,
+    this.weeklyDiscountPercent,
+    this.averageRating,
+    this.totalReviews,
     this.isRent = false,
     this.isResidence = false,
     this.description,
@@ -59,6 +67,26 @@ class ForYouVerticalCard extends StatelessWidget {
 
   bool get _hasWeekendPrice =>
       isResidence && weekendNightlyPrice != null && weekendNightlyPrice! > 0;
+
+  bool get _hasRating =>
+      isResidence && averageRating != null && averageRating! > 0;
+
+  bool get _hasWeeklyDiscount =>
+      isResidence &&
+      weeklyDiscountPercent != null &&
+      weeklyDiscountPercent! > 0;
+
+  String get _weeklyDiscountLabel {
+    final pct = weeklyDiscountPercent!;
+    final pctStr = pct == pct.roundToDouble()
+        ? pct.toInt().toString()
+        : pct.toStringAsFixed(1);
+    final minNights =
+        (weeklyDiscountMinNights != null && weeklyDiscountMinNights! > 0)
+            ? weeklyDiscountMinNights!
+            : 7;
+    return '-$pctStr% dès $minNights nuits';
+  }
 
   String get _advanceNoticeLabel {
     final days = advanceNoticeDays ?? 0;
@@ -124,8 +152,12 @@ class ForYouVerticalCard extends StatelessWidget {
       price: residence.pricePerNight,
       currency: residence.currency ?? 'FCFA',
       weekendNightlyPrice: residence.weekendNightlyPrice,
-      isWeekend: residence.isWeekend,
+      weekendNightlyEnabled: residence.weekendNightlyEnabled,
       advanceNoticeDays: residence.advanceNoticeDays,
+      weeklyDiscountMinNights: residence.weeklyDiscountMinNights,
+      weeklyDiscountPercent: residence.weeklyDiscountPercent,
+      averageRating: residence.averageRating,
+      totalReviews: residence.totalReviews,
       isRent: true,
       isResidence: true,
       description: residence.description,
@@ -169,11 +201,19 @@ class ForYouVerticalCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _buildTitle(),
+                    if (_hasRating) ...[
+                      const Gap(6),
+                      _buildRating(),
+                    ],
                     const Gap(8),
                     _buildChipsAndBadge(),
                     if (price != null || _hasWeekendPrice) ...[
                       const Gap(8),
                       _buildPrice(),
+                    ],
+                    if (_hasWeeklyDiscount) ...[
+                      const Gap(6),
+                      _buildWeeklyDiscountBadge(),
                     ],
                     if (description != null &&
                         description!.trim().isNotEmpty) ...[
@@ -294,6 +334,80 @@ class ForYouVerticalCard extends StatelessWidget {
     );
   }
 
+  Widget _buildRating() {
+    return Row(
+      children: [
+        Icon(
+          Iconsax.star1,
+          size: 15,
+          color: AppColors.primary,
+        ),
+        const Gap(4),
+        Text(
+          averageRating!.toStringAsFixed(1),
+          style: AppTypography.font(
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+            color: AppColors.black,
+          ),
+        ),
+        if (totalReviews != null && totalReviews! > 0) ...[
+          const Gap(4),
+          Text(
+            '($totalReviews avis)',
+            style: AppTypography.font(
+              color: AppColors.immoTextSecondary,
+              fontSize: 13,
+            ),
+          ),
+        ],
+        if (location != null && location!.trim().isNotEmpty) ...[
+          const Gap(6),
+          Text(
+            '·',
+            style: AppTypography.font(
+              color: AppColors.immoTextSecondary,
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+            ),
+          ),
+          const Gap(6),
+          Expanded(
+            child: Text(
+              location!,
+              style: AppTypography.font(
+                color: AppColors.immoTextSecondary,
+                fontSize: 13,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildWeeklyDiscountBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        _weeklyDiscountLabel,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppTypography.font(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: AppColors.primary,
+        ),
+      ),
+    );
+  }
+
   Widget _buildChipsAndBadge() {
     final hasChips = chips.isNotEmpty;
     final hasBadge = badge != null && badge!.label.isNotEmpty;
@@ -358,7 +472,7 @@ class ForYouVerticalCard extends StatelessWidget {
     if (_hasWeekendPrice) {
       final formattedWeekend =
           CurrencyFormatter().format(weekendNightlyPrice.toString());
-      if (isWeekend) {
+      if (weekendNightlyEnabled) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,

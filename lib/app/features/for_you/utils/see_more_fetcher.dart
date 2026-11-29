@@ -132,15 +132,19 @@ class SeeMoreFetcher {
                   raw['pricePerNight'] ?? raw['prixReservation'] ?? raw['prix'],
               'currency': raw['currency'] ?? 'XOF',
               'weekendNightlyPrice': raw['weekendNightlyPrice'],
-              'isWeekend': raw['isWeekend'] ?? false,
+              'weekendNightlyEnabled': raw['weekendNightlyEnabled'] ?? false,
               'bookingMode': raw['bookingMode'],
               'advanceNoticeDays': raw['advanceNoticeDays'],
+              if (raw['weeklyDiscountMinNights'] != null)
+                'weeklyDiscountMinNights': raw['weeklyDiscountMinNights'],
+              if (raw['weeklyDiscountPercent'] != null)
+                'weeklyDiscountPercent': raw['weeklyDiscountPercent'],
               // 'bookingHorizonDays': raw['bookingHorizonDays'],
               'description': raw['description'],
               if (raw['chips'] != null) 'chips': raw['chips'],
               if (raw['badge'] != null) 'badge': raw['badge'],
-              if (raw['averageRating'] != null)
-                'averageRating': raw['averageRating'],
+              if (raw['averageRating'] != null || raw['score'] != null)
+                'averageRating': raw['averageRating'] ?? raw['score'],
               if (raw['totalReviews'] != null)
                 'totalReviews': raw['totalReviews'],
             };
