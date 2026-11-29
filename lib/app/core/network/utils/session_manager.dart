@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:immoplus/app/features/booking_mode/booking_mode_cubit.dart';
 import 'package:immoplus/app/core/config/injection.dart';
 import 'package:immoplus/app/core/config/isar_config.dart';
 import 'package:immoplus/app/core/services/analytics_service.dart';
+import 'package:immoplus/app/core/services/app_usage_tracker_service.dart';
 import 'package:immoplus/app/core/services/crashlytics_service.dart';
 import 'package:immoplus/app/core/services/messaging_socket_service.dart';
 import 'package:immoplus/app/core/services/notification_service.dart';
@@ -86,6 +89,8 @@ class SessionManager {
     if (registerPush) {
       getIt<NotificationService>().suscribeCurrentUser();
     }
+    // Démarre le suivi du temps d'utilisation dès l'authentification
+    unawaited(AppUsageTrackerService.instance.onUserAuthenticated());
   }
 
   /// logout user clear session and navigate to login page
@@ -94,6 +99,12 @@ class SessionManager {
     _isLoggingOut = true;
     try {
       getIt<AnalyticsService>().clearUserIdentity();
+      // Terminer la session d'utilisation AVANT de vider le JWT
+      try {
+        await AppUsageTrackerService.instance.onUserLogout();
+      } catch (e, stack) {
+        talker.error('Error ending app usage session on logout: $e', e, stack);
+      }
       try {
         await getIt<NotificationService>().unsubcribeCurrentUser();
       } catch (e) {
