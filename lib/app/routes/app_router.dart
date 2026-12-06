@@ -77,6 +77,9 @@ import 'package:immoplus/app/data/repositories/share_link_repository.dart';
 import 'package:immoplus/app/features/furniture_detail/furniture_detail_page.dart';
 import 'package:immoplus/app/features/residence_detail/residences_user_page.dart';
 import 'package:immoplus/app/features/hotel/pages/hotel_search_page.dart';
+import 'package:immoplus/app/features/hotel/pages/hotel_stays_page.dart';
+import 'package:immoplus/app/features/hotel/pages/hotel_stay_detail_page.dart';
+import 'package:immoplus/app/features/hotel/pages/hotel_stay_action_page.dart';
 import 'package:immoplus/app/features/hotel/pages/hotel_detail_page.dart';
 import 'package:immoplus/app/features/hotel/pages/hotel_booking_selection_page.dart';
 import 'package:immoplus/app/features/hotel/pages/hotel_booking_summary_page.dart';
@@ -207,6 +210,67 @@ class AppRouter {
         path: PaymentHistoryPage.routePath(),
         name: PaymentHistoryPage.name,
         builder: (context, state) => const PaymentHistoryPage(),
+      ),
+      GoRoute(
+        path: HotelStaysPage.routePath,
+        name: HotelStaysPage.name,
+        builder: (context, state) => const HotelStaysPage(),
+      ),
+      GoRoute(
+        path: HotelStayDetailPage.routePath,
+        name: HotelStayDetailPage.name,
+        builder: (context, state) => HotelStayDetailPage(
+          hotelId: state.pathParameters['hotelId']!,
+          reservationId: state.pathParameters['reservationId']!,
+        ),
+      ),
+      GoRoute(
+        path: '/hotel-stays/:hotelId/:reservationId/breakfast',
+        name: HotelStayAction.breakfast.routeName,
+        builder: (context, state) =>
+            _hotelStayActionPage(state, HotelStayAction.breakfast),
+      ),
+      GoRoute(
+        path: '/hotel-stays/:hotelId/:reservationId/change',
+        name: HotelStayAction.change.routeName,
+        builder: (context, state) =>
+            _hotelStayActionPage(state, HotelStayAction.change),
+      ),
+      GoRoute(
+        path: '/hotel-stays/:hotelId/:reservationId/changes',
+        name: HotelStayAction.changes.routeName,
+        builder: (context, state) =>
+            _hotelStayActionPage(state, HotelStayAction.changes),
+      ),
+      GoRoute(
+        path: '/hotel-stays/:hotelId/:reservationId/requests',
+        name: HotelStayAction.requests.routeName,
+        builder: (context, state) =>
+            _hotelStayActionPage(state, HotelStayAction.requests),
+      ),
+      GoRoute(
+        path: '/hotel-stays/:hotelId/:reservationId/new-request',
+        name: HotelStayAction.newRequest.routeName,
+        builder: (context, state) =>
+            _hotelStayActionPage(state, HotelStayAction.newRequest),
+      ),
+      GoRoute(
+        path: '/hotel-stays/:hotelId/:reservationId/invoice',
+        name: HotelStayAction.invoice.routeName,
+        builder: (context, state) =>
+            _hotelStayActionPage(state, HotelStayAction.invoice),
+      ),
+      GoRoute(
+        path: '/hotel-stays/:hotelId/:reservationId/review',
+        name: HotelStayAction.review.routeName,
+        builder: (context, state) =>
+            _hotelStayActionPage(state, HotelStayAction.review),
+      ),
+      GoRoute(
+        path: '/hotel-stays/:hotelId/:reservationId/cancel',
+        name: HotelStayAction.cancel.routeName,
+        builder: (context, state) =>
+            _hotelStayActionPage(state, HotelStayAction.cancel),
       ),
       GoRoute(
         path: WalletPage.routePath(),
@@ -1202,6 +1266,13 @@ class AppRouter {
     ],
   );
 }
+
+Widget _hotelStayActionPage(GoRouterState state, HotelStayAction action) =>
+    HotelStayActionPage(
+      hotelId: state.pathParameters['hotelId'] ?? '',
+      reservationId: state.pathParameters['reservationId'] ?? '',
+      action: action,
+    );
 
 /// Slide-up + fade-in page transition — shared between SuggestPage and HotelSearchResultPage.
 CustomTransitionPage<void> _slideUpPage(LocalKey key, Widget child) {

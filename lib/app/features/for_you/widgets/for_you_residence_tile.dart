@@ -9,6 +9,7 @@ import 'package:immoplus/app/core/network/utils/constants.dart';
 import 'package:immoplus/app/data/models/remote/home_feed/for_you_residence_item.dart';
 import 'package:immoplus/app/design_system/design_system.dart';
 import 'package:immoplus/app/features/residence_detail/residence_page.dart';
+import 'package:immoplus/app/widgets/tickets_cards/components/residence_rotating_badge.dart';
 import 'package:immoplus/app/utils/currency_formatter.dart';
 import 'package:immoplus/app/utils/utils.dart';
 import 'package:shimmer/shimmer.dart';
@@ -45,7 +46,7 @@ class ForYouResidenceTile extends StatelessWidget {
             residence.weeklyDiscountMinNights! > 0)
         ? residence.weeklyDiscountMinNights!
         : 7;
-    return '-$pctStr% dès $minNights nuits';
+    return 'Réduction de $pctStr % à partir de $minNights nuits.';
   }
 
   String get _advanceNoticeLabel {
@@ -78,14 +79,21 @@ class ForYouResidenceTile extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     _buildImage(),
-                    if (_hasAdvanceNotice)
+                    if (_hasAdvanceNotice || _hasWeeklyDiscount)
                       Positioned(
                         top: 10,
                         left: 10,
                         right: 10,
                         child: Align(
                           alignment: Alignment.topLeft,
-                          child: _buildAdvanceNoticeBadge(),
+                          child: ResidenceRotatingBadge(
+                            noticeBadge: _hasAdvanceNotice
+                                ? _buildAdvanceNoticeBadge()
+                                : null,
+                            discountBadge: _hasWeeklyDiscount
+                                ? _buildWeeklyDiscountBadge()
+                                : null,
+                          ),
                         ),
                       ),
                   ],
@@ -293,10 +301,6 @@ class ForYouResidenceTile extends StatelessWidget {
               ],
             ),
           ),
-        if (_hasWeeklyDiscount) ...[
-          const Gap(4),
-          _buildWeeklyDiscountBadge(),
-        ],
       ],
     );
   }
@@ -364,20 +368,33 @@ class ForYouResidenceTile extends StatelessWidget {
 
   Widget _buildWeeklyDiscountBadge() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(6),
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
-        _weeklyDiscountLabel,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppTypography.font(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: AppColors.primary,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.local_offer_outlined,
+              size: 11, color: AppColors.black),
+          const Gap(4),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                _weeklyDiscountLabel,
+                maxLines: 1,
+                style: AppTypography.font(
+                  fontSize: 8.5,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.black,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

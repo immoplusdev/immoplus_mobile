@@ -19,6 +19,19 @@ class ReservationPendingBanner {
   static final ValueNotifier<int> refreshNotifier = ValueNotifier<int>(0);
   static void refresh() => refreshNotifier.value++;
 
+  static final Set<String> _confirmedPaymentIds = <String>{};
+
+  /// Une confirmation peut être observée par plusieurs écrans du même
+  /// parcours. Un seul signal local suffit ; le socket et la relecture
+  /// périodique corrigent ensuite tout délai de mise à jour côté serveur.
+  static void onPaymentConfirmed(String paymentId) {
+    if (paymentId.isNotEmpty && !_confirmedPaymentIds.add(paymentId)) return;
+    if (_confirmedPaymentIds.length > 100) {
+      _confirmedPaymentIds.remove(_confirmedPaymentIds.first);
+    }
+    refresh();
+  }
+
   // ── Notifier : soft refresh (re-fetch silencieux) ──────────────────────────
   static final ValueNotifier<int> softRefreshNotifier = ValueNotifier<int>(0);
   static void softRefresh() => softRefreshNotifier.value++;

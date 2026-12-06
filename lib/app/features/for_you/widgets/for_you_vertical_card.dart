@@ -11,6 +11,7 @@ import 'package:immoplus/app/data/models/remote/home_feed/property_badge_dto.dar
 import 'package:immoplus/app/design_system/design_system.dart';
 import 'package:immoplus/app/features/estate_detail/estate_page.dart';
 import 'package:immoplus/app/features/residence_detail/residence_page.dart';
+import 'package:immoplus/app/widgets/tickets_cards/components/residence_rotating_badge.dart';
 import 'package:immoplus/app/utils/currency_formatter.dart';
 import 'package:immoplus/app/utils/utils.dart';
 import 'package:shimmer/shimmer.dart';
@@ -85,7 +86,7 @@ class ForYouVerticalCard extends StatelessWidget {
         (weeklyDiscountMinNights != null && weeklyDiscountMinNights! > 0)
             ? weeklyDiscountMinNights!
             : 7;
-    return '-$pctStr% dès $minNights nuits';
+    return 'Réduction de $pctStr % à partir de $minNights nuits.';
   }
 
   String get _advanceNoticeLabel {
@@ -211,10 +212,6 @@ class ForYouVerticalCard extends StatelessWidget {
                       const Gap(8),
                       _buildPrice(),
                     ],
-                    if (_hasWeeklyDiscount) ...[
-                      const Gap(6),
-                      _buildWeeklyDiscountBadge(),
-                    ],
                     if (description != null &&
                         description!.trim().isNotEmpty) ...[
                       const Gap(6),
@@ -272,46 +269,52 @@ class ForYouVerticalCard extends StatelessWidget {
                 ),
               ),
             ),
-            if (_hasAdvanceNotice)
+            if (_hasAdvanceNotice || _hasWeeklyDiscount)
               Positioned(
                 top: 12,
                 left: 12,
                 right: 12,
                 child: Align(
                   alignment: Alignment.topLeft,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: AppColors.white,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Iconsax.calendar_1,
-                          size: 13,
-                          color: AppColors.black,
-                        ),
-                        const Gap(5),
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              _advanceNoticeLabel,
-                              maxLines: 1,
-                              style: AppTypography.font(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.black,
-                              ),
+                  child: ResidenceRotatingBadge(
+                    noticeBadge: _hasAdvanceNotice
+                        ? Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: AppColors.white,
+                              borderRadius: BorderRadius.circular(20),
                             ),
-                          ),
-                        ),
-                      ],
-                    ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Iconsax.calendar_1,
+                                  size: 13,
+                                  color: AppColors.black,
+                                ),
+                                const Gap(5),
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      _advanceNoticeLabel,
+                                      maxLines: 1,
+                                      style: AppTypography.font(
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.black,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : null,
+                    discountBadge:
+                        _hasWeeklyDiscount ? _buildWeeklyDiscountBadge() : null,
                   ),
                 ),
               ),
@@ -390,20 +393,33 @@ class ForYouVerticalCard extends StatelessWidget {
 
   Widget _buildWeeklyDiscountBadge() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(6),
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
-        _weeklyDiscountLabel,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppTypography.font(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: AppColors.primary,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.local_offer_outlined,
+              size: 13, color: AppColors.black),
+          const Gap(5),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                _weeklyDiscountLabel,
+                maxLines: 1,
+                style: AppTypography.font(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.black,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

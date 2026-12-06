@@ -18,6 +18,7 @@ import 'package:immoplus/app/data/repositories/payment_repository.dart';
 import 'package:immoplus/app/data/repositories/residence_repository.dart';
 import 'package:immoplus/app/constants/constantes.dart';
 import 'package:immoplus/app/features/fast-track-book/reservation_engagement.dart';
+import 'package:immoplus/app/features/fast-track-book/reservation_pending_smart.dart';
 import 'package:immoplus/app/features/payment_module/bloc/payment_cubit.dart';
 import 'package:immoplus/app/features/payment_module/paiement_status_page.dart';
 import 'package:immoplus/app/features/payment_module/stripe_result_route.dart';
@@ -107,6 +108,7 @@ class _OperatorsSelectorPageState extends State<OperatorsSelectorPage> {
   }
 
   Future<void> _payWithStripe() async {
+    if (_isLoading) return;
     setState(() => _isLoading = true);
 
     try {
@@ -133,10 +135,15 @@ class _OperatorsSelectorPageState extends State<OperatorsSelectorPage> {
         ),
       );
 
-      // Stopper le polling avant que Stripe prenne l'écran
-      ReservationEngagementFrame.onPaymentCompleted();
-
       await Stripe.instance.presentPaymentSheet();
+
+      ReservationEngagementFrame.onPaymentCompleted();
+      if (widget.paymentPageAdapter.collection ==
+              ProductType.reservations.name ||
+          widget.paymentPageAdapter.collection ==
+              ProductType.reverse_searches.name) {
+        ReservationPendingBanner.onPaymentConfirmed(model.data.id);
+      }
 
       if (!mounted) {
         return;
