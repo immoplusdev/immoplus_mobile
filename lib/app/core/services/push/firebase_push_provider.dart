@@ -69,7 +69,7 @@ class FirebasePushProvider implements PushProvider {
     );
 
     await _localNotifications.initialize(
-      initSettings,
+      settings: initSettings,
       onDidReceiveNotificationResponse: (response) {
         if (response.payload != null && response.payload!.isNotEmpty) {
           try {
@@ -128,10 +128,10 @@ class FirebasePushProvider implements PushProvider {
               ? message.messageId.hashCode
               : message.hashCode;
           _localNotifications.show(
-            notifId,
-            title,
-            body,
-            NotificationDetails(
+            id: notifId,
+            title: title,
+            body: body,
+            notificationDetails: NotificationDetails(
               android: AndroidNotificationDetails(
                 _androidChannel.id,
                 _androidChannel.name,
