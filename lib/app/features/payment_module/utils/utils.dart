@@ -23,11 +23,13 @@ enum OPERATOR_NAME {
   Wave,
   Cash,
   visa,
-  stripe;
+  stripe,
+  paystackCard;
 
   /// Valeur envoyée au backend (et stockée dans OperatorModel.value).
   String get apiValue {
     if (this == stripe) return 'visa_card';
+    if (this == paystackCard) return 'paystack_card';
     return name.toLowerCase();
   }
 }

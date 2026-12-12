@@ -20,12 +20,15 @@ import 'package:immoplus/app/constants/constantes.dart';
 import 'package:immoplus/app/features/fast-track-book/reservation_engagement.dart';
 import 'package:immoplus/app/features/fast-track-book/reservation_pending_smart.dart';
 import 'package:immoplus/app/features/payment_module/bloc/payment_cubit.dart';
+import 'package:immoplus/app/features/payment_module/components/paystack/paystack_payment_page.dart';
+import 'package:immoplus/app/features/payment_module/components/paystack/pending_paystack_store.dart';
 import 'package:immoplus/app/features/payment_module/paiement_status_page.dart';
 import 'package:immoplus/app/features/payment_module/stripe_result_route.dart';
 import 'package:immoplus/app/features/payment_module/utils/payment_adapter.dart';
 import 'package:immoplus/app/features/payment_module/widgets/payment_gallery.dart';
 import 'package:immoplus/app/features/payment_module/widgets/payment_summary_skeleton.dart';
 import 'package:immoplus/app/widgets/operator_payment.dart';
+import 'package:iconsax/iconsax.dart';
 
 class OperatorsSelectorPage extends StatefulWidget {
   const OperatorsSelectorPage({super.key, required this.paymentPageAdapter});
@@ -42,6 +45,7 @@ class _OperatorsSelectorPageState extends State<OperatorsSelectorPage> {
   PaymentSummary? _summary;
   late int _amount = widget.paymentPageAdapter.amount;
   bool _summaryLoading = false;
+  PendingPaystackPayment? _pendingPaystack;
 
   @override
   void initState() {
@@ -51,6 +55,16 @@ class _OperatorsSelectorPageState extends State<OperatorsSelectorPage> {
         widget.paymentPageAdapter.collection == ProductType.reservations.name) {
       _loadSummary();
     }
+    _checkPendingPaystack();
+  }
+
+  Future<void> _checkPendingPaystack() async {
+    final pending = await PendingPaystackStore.getPending(
+      collection: widget.paymentPageAdapter.collection,
+      itemId: widget.paymentPageAdapter.itemId,
+    );
+    if (!mounted) return;
+    setState(() => _pendingPaystack = pending);
   }
 
   /// Certains points d'entrée n'ont que l'id de la réservation : on récupère
@@ -97,13 +111,30 @@ class _OperatorsSelectorPageState extends State<OperatorsSelectorPage> {
       itemId: widget.paymentPageAdapter.itemId,
     );
 
-    if (operator.value == 'visa_card') {
+    if (operator.value == 'paystack_card') {
+      _payWithPaystack();
+    } else if (operator.value == 'visa_card') {
       _payWithStripe();
     } else {
       context.pushNamed(
         PaiementStatusPage.name,
         extra: widget.paymentPageAdapter,
       );
+    }
+  }
+
+  Future<void> _payWithPaystack({String? initialPendingReference}) async {
+    if (_isLoading) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => PaystackPaymentPage(
+          paymentPageAdapter: widget.paymentPageAdapter,
+          initialPendingReference: initialPendingReference,
+        ),
+      ),
+    );
+    if (mounted) {
+      _checkPendingPaystack();
     }
   }
 
@@ -236,6 +267,10 @@ class _OperatorsSelectorPageState extends State<OperatorsSelectorPage> {
                     //   _protectionMessage(summary) ?? _secureNoticeText,
                     // ),
                     _buildNotice(_secureNoticeText),
+                    if (_pendingPaystack != null) ...[
+                      const SizedBox(height: 14),
+                      _buildPendingPaystackBanner(_pendingPaystack!),
+                    ],
                     const SizedBox(height: 24),
                     Text(
                       'Payer avec',
@@ -525,8 +560,61 @@ class _OperatorsSelectorPageState extends State<OperatorsSelectorPage> {
     );
   }
 
+  Widget _buildPendingPaystackBanner(PendingPaystackPayment pending) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () {
+        OrderPaymentController.selectedOperator =
+            OrderPaymentController.paystackCardOperator;
+        _payWithPaystack(initialPendingReference: pending.reference);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.primary.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.primary.withValues(alpha: 0.25),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(Iconsax.card, size: 22, color: AppColors.primary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Paiement par carte en cours',
+                    style: AppTypography.font(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.slate900,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    pending.isExpired
+                        ? 'Touchez pour vérifier le statut final.'
+                        : 'Touchez pour vérifier ou reprendre votre paiement.',
+                    style: AppTypography.font(
+                      fontSize: 12,
+                      color: AppColors.slate500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: AppColors.primary),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildOperatorGrid() {
-    final operators = OrderPaymentController.retraitOperatorsItems;
+    final operators = OrderPaymentController.paymentOperatorsItems;
     return Column(
       children: [
         for (var i = 0; i < operators.length; i += 2)
@@ -564,20 +652,35 @@ class _OperatorsSelectorPageState extends State<OperatorsSelectorPage> {
         ),
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: CachedNetworkImage(
-                imageUrl: operator.logo,
+            if (operator.value == 'paystack_card' || operator.logo.isEmpty)
+              Container(
                 width: 36,
                 height: 36,
-                fit: BoxFit.cover,
-                errorWidget: (_, __, ___) => Container(
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Iconsax.card,
+                  size: 20,
+                  color: AppColors.primary,
+                ),
+              )
+            else
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: CachedNetworkImage(
+                  imageUrl: operator.logo,
                   width: 36,
                   height: 36,
-                  color: AppColors.gray200,
+                  fit: BoxFit.cover,
+                  errorWidget: (_, __, ___) => Container(
+                    width: 36,
+                    height: 36,
+                    color: AppColors.gray200,
+                  ),
                 ),
               ),
-            ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(

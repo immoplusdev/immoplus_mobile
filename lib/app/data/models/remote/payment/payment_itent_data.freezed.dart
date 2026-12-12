@@ -35,6 +35,19 @@ mixin _$PaymentItentData {
       throw _privateConstructorUsedError; //Hub2Metadata? hub2Metadata,
   String? get stripePaymentIntentId => throw _privateConstructorUsedError;
   String? get stripeClientSecret => throw _privateConstructorUsedError;
+  String? get currency => throw _privateConstructorUsedError;
+  String? get paymentProvider => throw _privateConstructorUsedError;
+  String? get paystackReference => throw _privateConstructorUsedError;
+  String? get paystackAuthorizationUrl => throw _privateConstructorUsedError;
+  String? get paystackAccessCode => throw _privateConstructorUsedError;
+  String? get paystackStatus => throw _privateConstructorUsedError;
+  DateTime? get paidAt => throw _privateConstructorUsedError;
+  DateTime? get expiresAt => throw _privateConstructorUsedError;
+  int? get amountBeforeDiscount => throw _privateConstructorUsedError;
+  num? get discountRate => throw _privateConstructorUsedError;
+  int? get discountAmount => throw _privateConstructorUsedError;
+  int? get amountDue => throw _privateConstructorUsedError;
+  String? get promoCode => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
   DateTime? get updatedAt => throw _privateConstructorUsedError;
   DateTime? get deletedAt => throw _privateConstructorUsedError;
@@ -70,6 +83,19 @@ abstract class $PaymentItentDataCopyWith<$Res> {
       String hub2Token,
       String? stripePaymentIntentId,
       String? stripeClientSecret,
+      String? currency,
+      String? paymentProvider,
+      String? paystackReference,
+      String? paystackAuthorizationUrl,
+      String? paystackAccessCode,
+      String? paystackStatus,
+      DateTime? paidAt,
+      DateTime? expiresAt,
+      int? amountBeforeDiscount,
+      num? discountRate,
+      int? discountAmount,
+      int? amountDue,
+      String? promoCode,
       DateTime? createdAt,
       DateTime? updatedAt,
       DateTime? deletedAt});
@@ -106,6 +132,19 @@ class _$PaymentItentDataCopyWithImpl<$Res, $Val extends PaymentItentData>
     Object? hub2Token = null,
     Object? stripePaymentIntentId = freezed,
     Object? stripeClientSecret = freezed,
+    Object? currency = freezed,
+    Object? paymentProvider = freezed,
+    Object? paystackReference = freezed,
+    Object? paystackAuthorizationUrl = freezed,
+    Object? paystackAccessCode = freezed,
+    Object? paystackStatus = freezed,
+    Object? paidAt = freezed,
+    Object? expiresAt = freezed,
+    Object? amountBeforeDiscount = freezed,
+    Object? discountRate = freezed,
+    Object? discountAmount = freezed,
+    Object? amountDue = freezed,
+    Object? promoCode = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
     Object? deletedAt = freezed,
@@ -167,6 +206,58 @@ class _$PaymentItentDataCopyWithImpl<$Res, $Val extends PaymentItentData>
           ? _value.stripeClientSecret
           : stripeClientSecret // ignore: cast_nullable_to_non_nullable
               as String?,
+      currency: freezed == currency
+          ? _value.currency
+          : currency // ignore: cast_nullable_to_non_nullable
+              as String?,
+      paymentProvider: freezed == paymentProvider
+          ? _value.paymentProvider
+          : paymentProvider // ignore: cast_nullable_to_non_nullable
+              as String?,
+      paystackReference: freezed == paystackReference
+          ? _value.paystackReference
+          : paystackReference // ignore: cast_nullable_to_non_nullable
+              as String?,
+      paystackAuthorizationUrl: freezed == paystackAuthorizationUrl
+          ? _value.paystackAuthorizationUrl
+          : paystackAuthorizationUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
+      paystackAccessCode: freezed == paystackAccessCode
+          ? _value.paystackAccessCode
+          : paystackAccessCode // ignore: cast_nullable_to_non_nullable
+              as String?,
+      paystackStatus: freezed == paystackStatus
+          ? _value.paystackStatus
+          : paystackStatus // ignore: cast_nullable_to_non_nullable
+              as String?,
+      paidAt: freezed == paidAt
+          ? _value.paidAt
+          : paidAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      expiresAt: freezed == expiresAt
+          ? _value.expiresAt
+          : expiresAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      amountBeforeDiscount: freezed == amountBeforeDiscount
+          ? _value.amountBeforeDiscount
+          : amountBeforeDiscount // ignore: cast_nullable_to_non_nullable
+              as int?,
+      discountRate: freezed == discountRate
+          ? _value.discountRate
+          : discountRate // ignore: cast_nullable_to_non_nullable
+              as num?,
+      discountAmount: freezed == discountAmount
+          ? _value.discountAmount
+          : discountAmount // ignore: cast_nullable_to_non_nullable
+              as int?,
+      amountDue: freezed == amountDue
+          ? _value.amountDue
+          : amountDue // ignore: cast_nullable_to_non_nullable
+              as int?,
+      promoCode: freezed == promoCode
+          ? _value.promoCode
+          : promoCode // ignore: cast_nullable_to_non_nullable
+              as String?,
       createdAt: freezed == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -220,6 +311,19 @@ abstract class _$$PaymentItentDataImplCopyWith<$Res>
       String hub2Token,
       String? stripePaymentIntentId,
       String? stripeClientSecret,
+      String? currency,
+      String? paymentProvider,
+      String? paystackReference,
+      String? paystackAuthorizationUrl,
+      String? paystackAccessCode,
+      String? paystackStatus,
+      DateTime? paidAt,
+      DateTime? expiresAt,
+      int? amountBeforeDiscount,
+      num? discountRate,
+      int? discountAmount,
+      int? amountDue,
+      String? promoCode,
       DateTime? createdAt,
       DateTime? updatedAt,
       DateTime? deletedAt});
@@ -255,6 +359,19 @@ class __$$PaymentItentDataImplCopyWithImpl<$Res>
     Object? hub2Token = null,
     Object? stripePaymentIntentId = freezed,
     Object? stripeClientSecret = freezed,
+    Object? currency = freezed,
+    Object? paymentProvider = freezed,
+    Object? paystackReference = freezed,
+    Object? paystackAuthorizationUrl = freezed,
+    Object? paystackAccessCode = freezed,
+    Object? paystackStatus = freezed,
+    Object? paidAt = freezed,
+    Object? expiresAt = freezed,
+    Object? amountBeforeDiscount = freezed,
+    Object? discountRate = freezed,
+    Object? discountAmount = freezed,
+    Object? amountDue = freezed,
+    Object? promoCode = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
     Object? deletedAt = freezed,
@@ -316,6 +433,58 @@ class __$$PaymentItentDataImplCopyWithImpl<$Res>
           ? _value.stripeClientSecret
           : stripeClientSecret // ignore: cast_nullable_to_non_nullable
               as String?,
+      currency: freezed == currency
+          ? _value.currency
+          : currency // ignore: cast_nullable_to_non_nullable
+              as String?,
+      paymentProvider: freezed == paymentProvider
+          ? _value.paymentProvider
+          : paymentProvider // ignore: cast_nullable_to_non_nullable
+              as String?,
+      paystackReference: freezed == paystackReference
+          ? _value.paystackReference
+          : paystackReference // ignore: cast_nullable_to_non_nullable
+              as String?,
+      paystackAuthorizationUrl: freezed == paystackAuthorizationUrl
+          ? _value.paystackAuthorizationUrl
+          : paystackAuthorizationUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
+      paystackAccessCode: freezed == paystackAccessCode
+          ? _value.paystackAccessCode
+          : paystackAccessCode // ignore: cast_nullable_to_non_nullable
+              as String?,
+      paystackStatus: freezed == paystackStatus
+          ? _value.paystackStatus
+          : paystackStatus // ignore: cast_nullable_to_non_nullable
+              as String?,
+      paidAt: freezed == paidAt
+          ? _value.paidAt
+          : paidAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      expiresAt: freezed == expiresAt
+          ? _value.expiresAt
+          : expiresAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      amountBeforeDiscount: freezed == amountBeforeDiscount
+          ? _value.amountBeforeDiscount
+          : amountBeforeDiscount // ignore: cast_nullable_to_non_nullable
+              as int?,
+      discountRate: freezed == discountRate
+          ? _value.discountRate
+          : discountRate // ignore: cast_nullable_to_non_nullable
+              as num?,
+      discountAmount: freezed == discountAmount
+          ? _value.discountAmount
+          : discountAmount // ignore: cast_nullable_to_non_nullable
+              as int?,
+      amountDue: freezed == amountDue
+          ? _value.amountDue
+          : amountDue // ignore: cast_nullable_to_non_nullable
+              as int?,
+      promoCode: freezed == promoCode
+          ? _value.promoCode
+          : promoCode // ignore: cast_nullable_to_non_nullable
+              as String?,
       createdAt: freezed == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -350,6 +519,19 @@ class _$PaymentItentDataImpl implements _PaymentItentData {
       this.hub2Token = '',
       this.stripePaymentIntentId,
       this.stripeClientSecret,
+      this.currency,
+      this.paymentProvider,
+      this.paystackReference,
+      this.paystackAuthorizationUrl,
+      this.paystackAccessCode,
+      this.paystackStatus,
+      this.paidAt,
+      this.expiresAt,
+      this.amountBeforeDiscount,
+      this.discountRate,
+      this.discountAmount,
+      this.amountDue,
+      this.promoCode,
       this.createdAt,
       this.updatedAt,
       this.deletedAt});
@@ -397,6 +579,32 @@ class _$PaymentItentDataImpl implements _PaymentItentData {
   @override
   final String? stripeClientSecret;
   @override
+  final String? currency;
+  @override
+  final String? paymentProvider;
+  @override
+  final String? paystackReference;
+  @override
+  final String? paystackAuthorizationUrl;
+  @override
+  final String? paystackAccessCode;
+  @override
+  final String? paystackStatus;
+  @override
+  final DateTime? paidAt;
+  @override
+  final DateTime? expiresAt;
+  @override
+  final int? amountBeforeDiscount;
+  @override
+  final num? discountRate;
+  @override
+  final int? discountAmount;
+  @override
+  final int? amountDue;
+  @override
+  final String? promoCode;
+  @override
   final DateTime? createdAt;
   @override
   final DateTime? updatedAt;
@@ -438,6 +646,32 @@ class _$PaymentItentDataImpl implements _PaymentItentData {
                 other.stripePaymentIntentId == stripePaymentIntentId) &&
             (identical(other.stripeClientSecret, stripeClientSecret) ||
                 other.stripeClientSecret == stripeClientSecret) &&
+            (identical(other.currency, currency) ||
+                other.currency == currency) &&
+            (identical(other.paymentProvider, paymentProvider) ||
+                other.paymentProvider == paymentProvider) &&
+            (identical(other.paystackReference, paystackReference) ||
+                other.paystackReference == paystackReference) &&
+            (identical(other.paystackAuthorizationUrl,
+                    paystackAuthorizationUrl) ||
+                other.paystackAuthorizationUrl == paystackAuthorizationUrl) &&
+            (identical(other.paystackAccessCode, paystackAccessCode) ||
+                other.paystackAccessCode == paystackAccessCode) &&
+            (identical(other.paystackStatus, paystackStatus) ||
+                other.paystackStatus == paystackStatus) &&
+            (identical(other.paidAt, paidAt) || other.paidAt == paidAt) &&
+            (identical(other.expiresAt, expiresAt) ||
+                other.expiresAt == expiresAt) &&
+            (identical(other.amountBeforeDiscount, amountBeforeDiscount) ||
+                other.amountBeforeDiscount == amountBeforeDiscount) &&
+            (identical(other.discountRate, discountRate) ||
+                other.discountRate == discountRate) &&
+            (identical(other.discountAmount, discountAmount) ||
+                other.discountAmount == discountAmount) &&
+            (identical(other.amountDue, amountDue) ||
+                other.amountDue == amountDue) &&
+            (identical(other.promoCode, promoCode) ||
+                other.promoCode == promoCode) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -448,25 +682,39 @@ class _$PaymentItentDataImpl implements _PaymentItentData {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      id,
-      amount,
-      amountNoFees,
-      paymentType,
-      collection,
-      paymentStatus,
-      paymentMethod,
-      itemId,
-      hub2PaymentId,
-      hub2Exception,
-      hub2NextAction,
-      hub2Token,
-      stripePaymentIntentId,
-      stripeClientSecret,
-      createdAt,
-      updatedAt,
-      deletedAt);
+  int get hashCode => Object.hashAll([
+        runtimeType,
+        id,
+        amount,
+        amountNoFees,
+        paymentType,
+        collection,
+        paymentStatus,
+        paymentMethod,
+        itemId,
+        hub2PaymentId,
+        hub2Exception,
+        hub2NextAction,
+        hub2Token,
+        stripePaymentIntentId,
+        stripeClientSecret,
+        currency,
+        paymentProvider,
+        paystackReference,
+        paystackAuthorizationUrl,
+        paystackAccessCode,
+        paystackStatus,
+        paidAt,
+        expiresAt,
+        amountBeforeDiscount,
+        discountRate,
+        discountAmount,
+        amountDue,
+        promoCode,
+        createdAt,
+        updatedAt,
+        deletedAt,
+      ]);
 
   /// Create a copy of PaymentItentData
   /// with the given fields replaced by the non-null parameter values.
@@ -501,6 +749,19 @@ abstract class _PaymentItentData implements PaymentItentData {
       final String hub2Token,
       final String? stripePaymentIntentId,
       final String? stripeClientSecret,
+      final String? currency,
+      final String? paymentProvider,
+      final String? paystackReference,
+      final String? paystackAuthorizationUrl,
+      final String? paystackAccessCode,
+      final String? paystackStatus,
+      final DateTime? paidAt,
+      final DateTime? expiresAt,
+      final int? amountBeforeDiscount,
+      final num? discountRate,
+      final int? discountAmount,
+      final int? amountDue,
+      final String? promoCode,
       final DateTime? createdAt,
       final DateTime? updatedAt,
       final DateTime? deletedAt}) = _$PaymentItentDataImpl;
@@ -536,6 +797,32 @@ abstract class _PaymentItentData implements PaymentItentData {
   String? get stripePaymentIntentId;
   @override
   String? get stripeClientSecret;
+  @override
+  String? get currency;
+  @override
+  String? get paymentProvider;
+  @override
+  String? get paystackReference;
+  @override
+  String? get paystackAuthorizationUrl;
+  @override
+  String? get paystackAccessCode;
+  @override
+  String? get paystackStatus;
+  @override
+  DateTime? get paidAt;
+  @override
+  DateTime? get expiresAt;
+  @override
+  int? get amountBeforeDiscount;
+  @override
+  num? get discountRate;
+  @override
+  int? get discountAmount;
+  @override
+  int? get amountDue;
+  @override
+  String? get promoCode;
   @override
   DateTime? get createdAt;
   @override

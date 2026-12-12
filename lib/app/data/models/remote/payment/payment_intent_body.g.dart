@@ -12,8 +12,9 @@ _$PaymentIntentBodyImpl _$$PaymentIntentBodyImplFromJson(
       collection: json['collection'] as String? ?? '',
       itemId: json['itemId'] as String? ?? '',
       paymentMethod: json['paymentMethod'] as String? ?? '',
-      paymentCredentials: json['paymentCredentials'] as String? ?? '',
+      paymentCredentials: json['paymentCredentials'] as String?,
       otp: json['otp'] as String?,
+      promoCode: json['promoCode'] as String?,
     );
 
 Map<String, dynamic> _$$PaymentIntentBodyImplToJson(
@@ -22,6 +23,8 @@ Map<String, dynamic> _$$PaymentIntentBodyImplToJson(
       'collection': instance.collection,
       'itemId': instance.itemId,
       'paymentMethod': instance.paymentMethod,
-      'paymentCredentials': instance.paymentCredentials,
+      if (instance.paymentCredentials case final value?)
+        'paymentCredentials': value,
       if (instance.otp case final value?) 'otp': value,
+      if (instance.promoCode case final value?) 'promoCode': value,
     };
