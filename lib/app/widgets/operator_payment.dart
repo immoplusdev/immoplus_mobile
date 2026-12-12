@@ -72,16 +72,23 @@ class OrderPaymentController {
       prefix: "01",
       fee: 2,
     ),
-    // OperatorModel(
-    //   id: 0,
-    //   name: "Carte bancaire",
-    //   value: 'visa_card',
-    //   logo:
-    //       "https://img.freepik.com/vecteurs-libre/appartement-securite-pour-carte-credit_78370-3588.jpg?semt=ais_hybrid&w=740&q=80",
-    //   prefix: '',
-    //   fee: 2,
-    // ),
   ];
+
+  static const OperatorModel paystackCardOperator = OperatorModel(
+    id: 5,
+    name: "Carte bancaire",
+    value: 'paystack_card',
+    logo: '',
+    prefix: '',
+    fee: 2,
+  );
+
+  /// Moyens de paiement disponibles pour le client (Mobile Money + Carte bancaire Paystack).
+  /// Distinct de [retraitOperatorsItems] qui reste réservé aux retraits Mobile Money.
+  static List<OperatorModel> get paymentOperatorsItems => [
+        ...retraitOperatorsItems,
+        paystackCardOperator,
+      ];
   static OperatorProviderModel electedOperator = const OperatorProviderModel();
   static OperatorProviderModel electedParamsItem =
       const OperatorProviderModel();

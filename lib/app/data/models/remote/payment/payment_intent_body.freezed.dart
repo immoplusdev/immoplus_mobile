@@ -23,9 +23,12 @@ mixin _$PaymentIntentBody {
   String get collection => throw _privateConstructorUsedError;
   String get itemId => throw _privateConstructorUsedError;
   String get paymentMethod => throw _privateConstructorUsedError;
-  String get paymentCredentials => throw _privateConstructorUsedError;
+  @JsonKey(includeIfNull: false)
+  String? get paymentCredentials => throw _privateConstructorUsedError;
   @JsonKey(includeIfNull: false)
   String? get otp => throw _privateConstructorUsedError;
+  @JsonKey(includeIfNull: false)
+  String? get promoCode => throw _privateConstructorUsedError;
 
   /// Serializes this PaymentIntentBody to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -47,8 +50,9 @@ abstract class $PaymentIntentBodyCopyWith<$Res> {
       {String collection,
       String itemId,
       String paymentMethod,
-      String paymentCredentials,
-      @JsonKey(includeIfNull: false) String? otp});
+      @JsonKey(includeIfNull: false) String? paymentCredentials,
+      @JsonKey(includeIfNull: false) String? otp,
+      @JsonKey(includeIfNull: false) String? promoCode});
 }
 
 /// @nodoc
@@ -69,8 +73,9 @@ class _$PaymentIntentBodyCopyWithImpl<$Res, $Val extends PaymentIntentBody>
     Object? collection = null,
     Object? itemId = null,
     Object? paymentMethod = null,
-    Object? paymentCredentials = null,
+    Object? paymentCredentials = freezed,
     Object? otp = freezed,
+    Object? promoCode = freezed,
   }) {
     return _then(_value.copyWith(
       collection: null == collection
@@ -85,13 +90,17 @@ class _$PaymentIntentBodyCopyWithImpl<$Res, $Val extends PaymentIntentBody>
           ? _value.paymentMethod
           : paymentMethod // ignore: cast_nullable_to_non_nullable
               as String,
-      paymentCredentials: null == paymentCredentials
+      paymentCredentials: freezed == paymentCredentials
           ? _value.paymentCredentials
           : paymentCredentials // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       otp: freezed == otp
           ? _value.otp
           : otp // ignore: cast_nullable_to_non_nullable
+              as String?,
+      promoCode: freezed == promoCode
+          ? _value.promoCode
+          : promoCode // ignore: cast_nullable_to_non_nullable
               as String?,
     ) as $Val);
   }
@@ -109,8 +118,9 @@ abstract class _$$PaymentIntentBodyImplCopyWith<$Res>
       {String collection,
       String itemId,
       String paymentMethod,
-      String paymentCredentials,
-      @JsonKey(includeIfNull: false) String? otp});
+      @JsonKey(includeIfNull: false) String? paymentCredentials,
+      @JsonKey(includeIfNull: false) String? otp,
+      @JsonKey(includeIfNull: false) String? promoCode});
 }
 
 /// @nodoc
@@ -129,8 +139,9 @@ class __$$PaymentIntentBodyImplCopyWithImpl<$Res>
     Object? collection = null,
     Object? itemId = null,
     Object? paymentMethod = null,
-    Object? paymentCredentials = null,
+    Object? paymentCredentials = freezed,
     Object? otp = freezed,
+    Object? promoCode = freezed,
   }) {
     return _then(_$PaymentIntentBodyImpl(
       collection: null == collection
@@ -145,13 +156,17 @@ class __$$PaymentIntentBodyImplCopyWithImpl<$Res>
           ? _value.paymentMethod
           : paymentMethod // ignore: cast_nullable_to_non_nullable
               as String,
-      paymentCredentials: null == paymentCredentials
+      paymentCredentials: freezed == paymentCredentials
           ? _value.paymentCredentials
           : paymentCredentials // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       otp: freezed == otp
           ? _value.otp
           : otp // ignore: cast_nullable_to_non_nullable
+              as String?,
+      promoCode: freezed == promoCode
+          ? _value.promoCode
+          : promoCode // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
@@ -164,8 +179,9 @@ class _$PaymentIntentBodyImpl implements _PaymentIntentBody {
       {this.collection = '',
       this.itemId = '',
       this.paymentMethod = '',
-      this.paymentCredentials = '',
-      @JsonKey(includeIfNull: false) this.otp});
+      @JsonKey(includeIfNull: false) this.paymentCredentials,
+      @JsonKey(includeIfNull: false) this.otp,
+      @JsonKey(includeIfNull: false) this.promoCode});
 
   factory _$PaymentIntentBodyImpl.fromJson(Map<String, dynamic> json) =>
       _$$PaymentIntentBodyImplFromJson(json);
@@ -180,15 +196,18 @@ class _$PaymentIntentBodyImpl implements _PaymentIntentBody {
   @JsonKey()
   final String paymentMethod;
   @override
-  @JsonKey()
-  final String paymentCredentials;
+  @JsonKey(includeIfNull: false)
+  final String? paymentCredentials;
   @override
   @JsonKey(includeIfNull: false)
   final String? otp;
+  @override
+  @JsonKey(includeIfNull: false)
+  final String? promoCode;
 
   @override
   String toString() {
-    return 'PaymentIntentBody(collection: $collection, itemId: $itemId, paymentMethod: $paymentMethod, paymentCredentials: $paymentCredentials, otp: $otp)';
+    return 'PaymentIntentBody(collection: $collection, itemId: $itemId, paymentMethod: $paymentMethod, paymentCredentials: $paymentCredentials, otp: $otp, promoCode: $promoCode)';
   }
 
   @override
@@ -203,13 +222,15 @@ class _$PaymentIntentBodyImpl implements _PaymentIntentBody {
                 other.paymentMethod == paymentMethod) &&
             (identical(other.paymentCredentials, paymentCredentials) ||
                 other.paymentCredentials == paymentCredentials) &&
-            (identical(other.otp, otp) || other.otp == otp));
+            (identical(other.otp, otp) || other.otp == otp) &&
+            (identical(other.promoCode, promoCode) ||
+                other.promoCode == promoCode));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, collection, itemId, paymentMethod, paymentCredentials, otp);
+  int get hashCode => Object.hash(runtimeType, collection, itemId,
+      paymentMethod, paymentCredentials, otp, promoCode);
 
   /// Create a copy of PaymentIntentBody
   /// with the given fields replaced by the non-null parameter values.
@@ -233,8 +254,9 @@ abstract class _PaymentIntentBody implements PaymentIntentBody {
           {final String collection,
           final String itemId,
           final String paymentMethod,
-          final String paymentCredentials,
-          @JsonKey(includeIfNull: false) final String? otp}) =
+          @JsonKey(includeIfNull: false) final String? paymentCredentials,
+          @JsonKey(includeIfNull: false) final String? otp,
+          @JsonKey(includeIfNull: false) final String? promoCode}) =
       _$PaymentIntentBodyImpl;
 
   factory _PaymentIntentBody.fromJson(Map<String, dynamic> json) =
@@ -247,10 +269,14 @@ abstract class _PaymentIntentBody implements PaymentIntentBody {
   @override
   String get paymentMethod;
   @override
-  String get paymentCredentials;
+  @JsonKey(includeIfNull: false)
+  String? get paymentCredentials;
   @override
   @JsonKey(includeIfNull: false)
   String? get otp;
+  @override
+  @JsonKey(includeIfNull: false)
+  String? get promoCode;
 
   /// Create a copy of PaymentIntentBody
   /// with the given fields replaced by the non-null parameter values.

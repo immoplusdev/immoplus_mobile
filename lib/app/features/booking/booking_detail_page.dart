@@ -18,8 +18,10 @@ import 'package:immoplus/app/features/booking/logic/booking_cubit.dart';
 import 'package:immoplus/app/features/booking/logic/booking_request_state.dart';
 import 'package:immoplus/app/features/booking/widgets/logment_info.dart';
 import 'package:immoplus/app/features/rating/widgets/rating_bottom_sheet.dart';
+import 'package:immoplus/app/features/payment_module/components/paystack/pending_paystack_store.dart';
 import 'package:immoplus/app/features/payment_module/operators_selector_page.dart';
 import 'package:immoplus/app/features/payment_module/utils/payment_adapter.dart';
+import 'package:immoplus/app/data/repositories/payment_repository.dart';
 import 'package:immoplus/app/design_system/design_system.dart';
 import 'package:immoplus/app/utils/booking_utils.dart';
 import 'package:immoplus/app/utils/contact_utils.dart';
@@ -52,6 +54,7 @@ class BookingDetailPage extends StatefulWidget {
 
 class _BookingDetailPageState extends State<BookingDetailPage> {
   bool _hasAutoShownRating = false;
+  bool _hasCheckedPendingPaystack = false;
   String? _qrPayload;
   bool _isLoadingQr = false;
   String? _qrError;
@@ -110,6 +113,35 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
   bool hasPaid(ReservationResponse r) =>
       r.data.statusFacture.toString() == PaymentStatus.paye.name;
 
+  Future<void> _checkPendingPaystackPayment() async {
+    final pending = await PendingPaystackStore.getPending(
+      collection: ProductType.reservations.name,
+      itemId: widget.id,
+    );
+    if (pending == null || !mounted) return;
+    try {
+      final verified =
+          (await PaymentRepository().verifyPaystack(pending.reference)).data;
+      final status = verified.paymentStatus.toLowerCase();
+      if (status == 'successful') {
+        await PendingPaystackStore.clearPending(
+          collection: ProductType.reservations.name,
+          itemId: widget.id,
+        );
+        if (!mounted) return;
+        ToastUtils.showSuccess(description: 'Paiement par carte confirmé !');
+        context.read<BookingCubit>().getBooking(id: widget.id);
+      } else if (status == 'failed') {
+        await PendingPaystackStore.clearPending(
+          collection: ProductType.reservations.name,
+          itemId: widget.id,
+        );
+      }
+    } catch (_) {
+      // Silencieux en arrière-plan : le client peut toujours reprendre depuis l'écran paiement.
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<BookingCubit, BookingRequestState>(
@@ -117,6 +149,15 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
         if (state is RECEIVE_BOOKING) {
           final res = state.reservationResponse.data;
           final paid = hasPaid(state.reservationResponse);
+          if (paid) {
+            unawaited(PendingPaystackStore.clearPending(
+              collection: ProductType.reservations.name,
+              itemId: widget.id,
+            ));
+          } else if (!_hasCheckedPendingPaystack) {
+            _hasCheckedPendingPaystack = true;
+            unawaited(_checkPendingPaystackPayment());
+          }
           if (res.isCheckinValide) {
             _qrTimer?.cancel();
             _qrTimer = null;
@@ -146,6 +187,15 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
         if (state is RECEIVE_BOOKING) {
           final res = state.reservationResponse.data;
           final paid = hasPaid(state.reservationResponse);
+          if (paid) {
+            unawaited(PendingPaystackStore.clearPending(
+              collection: ProductType.reservations.name,
+              itemId: widget.id,
+            ));
+          } else if (!_hasCheckedPendingPaystack) {
+            _hasCheckedPendingPaystack = true;
+            unawaited(_checkPendingPaystackPayment());
+          }
           return Scaffold(
             backgroundColor: AppColors.white,
             appBar: AppBar(

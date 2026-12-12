@@ -92,9 +92,14 @@ class _PaymentSuccessTicketViewState extends State<PaymentSuccessTicketView>
         ? '${user?.firstName ?? ''} ${user?.lastName ?? ''}'.trim()
         : OrderPaymentController.selectedOperator.name);
 
-    final displayMasked = _maskPhoneNumber(widget.phoneNumber);
+    final isPaystackCard =
+        widget.paymentIntentData.paymentMethod == 'paystack_card';
+    final displayMasked = isPaystackCard
+        ? 'Carte bancaire · Visa / Mastercard'
+        : _maskPhoneNumber(widget.phoneNumber);
 
-    final operatorLogo = OrderPaymentController.selectedOperator.logo;
+    final operatorLogo =
+        isPaystackCard ? '' : OrderPaymentController.selectedOperator.logo;
 
     return Stack(
       children: [

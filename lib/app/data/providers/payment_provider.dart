@@ -20,6 +20,9 @@ abstract class PaymentProvider {
   @POST("/payments/action/authenticate-payment-intent")
   Future<PaymentItentModel> authenticate(@Body() PaymentAuthenticateBody body);
 
+  @POST("/payments/paystack/verify/{reference}")
+  Future<PaymentItentModel> verifyPaystack(@Path("reference") String reference);
+
   @GET("/payments/{id}")
   Future<PaymentItentModel> getPayment(@Path() String id);
 

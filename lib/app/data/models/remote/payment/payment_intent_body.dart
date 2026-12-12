@@ -8,8 +8,9 @@ class PaymentIntentBody with _$PaymentIntentBody {
     @Default('') String collection,
     @Default('') String itemId,
     @Default('') String paymentMethod,
-    @Default('') String paymentCredentials,
+    @JsonKey(includeIfNull: false) String? paymentCredentials,
     @JsonKey(includeIfNull: false) String? otp,
+    @JsonKey(includeIfNull: false) String? promoCode,
   }) = _PaymentIntentBody;
 
   factory PaymentIntentBody.fromJson(Map<String, dynamic> json) =>

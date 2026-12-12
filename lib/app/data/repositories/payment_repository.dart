@@ -56,6 +56,24 @@ class PaymentRepository {
     }
   }
 
+  Future<PaymentItentModel> verifyPaystack(String reference) async {
+    try {
+      final response =
+          await PaymentProvider(dioClient).verifyPaystack(reference);
+      inspect(response);
+      return response;
+    } on DioException catch (dioError) {
+      log('DioError (verifyPaystack): ${dioError.message}');
+      throw AppErrorMapper.from(dioError);
+    } on RequestResponseExeption catch (requestResponseExeption) {
+      AppFeedback.showError(requestResponseExeption.toString());
+      throw Exception('Failed : ${requestResponseExeption.toString()}');
+    } catch (error) {
+      log('Error (verifyPaystack): $error');
+      throw AppErrorMapper.from(error);
+    }
+  }
+
   Future<PaymentItentModel> getPayment(String id) async {
     try {
       final response = await PaymentProvider(dioClient).getPayment(id);
