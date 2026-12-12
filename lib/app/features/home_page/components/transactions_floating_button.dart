@@ -48,7 +48,7 @@ class TransactionsFloatingButton extends StatefulWidget {
 }
 
 class _TransactionsFloatingButtonState extends State<TransactionsFloatingButton>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   static const String _emptyHintShownKey = 'transactions_empty_hint_shown';
 
   late final AnimationController _animController;
@@ -57,6 +57,7 @@ class _TransactionsFloatingButtonState extends State<TransactionsFloatingButton>
   OverlayEntry? _overlayEntry;
   bool _isOpen = false;
   bool _isLoading = true;
+  bool _hasLoadedReservations = false;
   List<ReservationModel> _pendingOwnerReservations = [];
   List<ReservationModel> _pendingPaymentReservations = [];
   ReverseSearchItem? _activeReverseSearch;
@@ -66,6 +67,8 @@ class _TransactionsFloatingButtonState extends State<TransactionsFloatingButton>
   /// `expiree`) pour rafraîchir le bouton flottant en temps réel, sans
   /// attendre une réouverture du menu ou une notification push classique.
   StreamSubscription? _reverseSearchStatusSub;
+  Timer? _reconcileTimer;
+  int _refreshGeneration = 0;
 
   final _sessionManager = getIt<SessionManager>();
   bool get _isLoggedIn => _sessionManager.currentUser != null;
@@ -117,6 +120,7 @@ class _TransactionsFloatingButtonState extends State<TransactionsFloatingButton>
     );
     // Utilisateur non connecté : pas de réservations à charger, le bouton
     if (!_isLoggedIn) return;
+    WidgetsBinding.instance.addObserver(this);
     // Chargement initial (alimente le badge même menu fermé) + rafraîchi à
     unawaited(
         _refreshPendingReservations().then((_) => _maybeAutoOpenEmptyHint()));
@@ -126,7 +130,18 @@ class _TransactionsFloatingButtonState extends State<TransactionsFloatingButton>
     // bouton restait figé jusqu'à la prochaine push ou réouverture du menu.
     ReservationPendingBanner.refreshNotifier.addListener(_onNewOperation);
     ReservationPendingBanner.softRefreshNotifier.addListener(_onNewOperation);
+    // Le serveur ne pousse pas encore toutes les expirations au client.
+    _reconcileTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      unawaited(_refreshPendingReservations());
+    });
     widget.scrollController?.addListener(_onScroll);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _isLoggedIn) {
+      unawaited(_refreshPendingReservations());
+    }
   }
 
   /// Ferme le menu dès que la page scrolle — évite qu'il reste affiché
@@ -137,7 +152,9 @@ class _TransactionsFloatingButtonState extends State<TransactionsFloatingButton>
 
   /// Ouvre le menu automatiquement à l'ouverture de l'app si l'utilisateur
   Future<void> _maybeAutoOpenEmptyHint() async {
-    if (!mounted || _isOpen || _pendingCount > 0) return;
+    if (!mounted || !_hasLoadedReservations || _isOpen || _pendingCount > 0) {
+      return;
+    }
 
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getBool(_emptyHintShownKey) ?? false) return;
@@ -149,6 +166,9 @@ class _TransactionsFloatingButtonState extends State<TransactionsFloatingButton>
 
   @override
   void dispose() {
+    _refreshGeneration++;
+    WidgetsBinding.instance.removeObserver(this);
+    _reconcileTimer?.cancel();
     ReservationPendingBanner.pushNotifier.removeListener(_onNewOperation);
     ReservationPendingBanner.refreshNotifier.removeListener(_onNewOperation);
     ReservationPendingBanner.softRefreshNotifier
@@ -166,6 +186,8 @@ class _TransactionsFloatingButtonState extends State<TransactionsFloatingButton>
   }
 
   Future<void> _refreshPendingReservations() async {
+    if (!_isLoggedIn) return;
+    final generation = ++_refreshGeneration;
     final repo = getIt<ResidenceRepository>();
     final ownerFuture =
         repo.getReservationsEnAttenteProprietaire(page: 1, perPage: 20);
@@ -173,22 +195,41 @@ class _TransactionsFloatingButtonState extends State<TransactionsFloatingButton>
         repo.getReservationsEnAttentePaiement(page: 1, perPage: 20);
     final reverseSearchFuture =
         getIt<ReverseSearchRepository>().getActiveSearch();
+    unawaited(_applyReverseSearch(reverseSearchFuture, generation));
 
-    final owner = await ownerFuture;
-    final payment = await paymentFuture;
-    final reverseSearch = await reverseSearchFuture;
-    if (!mounted) return;
+    try {
+      // Les deux listes de réservations sont publiées ensemble.
+      final (owner, payment) = await (ownerFuture, paymentFuture).wait;
+      if (!mounted || !_isLoggedIn || generation != _refreshGeneration) return;
 
-    setState(() {
-      _pendingOwnerReservations = owner.data;
-      _pendingPaymentReservations = payment.data;
-      _activeReverseSearch = reverseSearch;
-      _isLoading = false;
-    });
-    _overlayEntry?.markNeedsBuild();
+      setState(() {
+        _pendingOwnerReservations = owner.data;
+        _pendingPaymentReservations = payment.data;
+        _hasLoadedReservations = true;
+        _isLoading = false;
+      });
+      _overlayEntry?.markNeedsBuild();
+    } catch (error, stackTrace) {
+      log('Échec du rafraîchissement des transactions',
+          error: error, stackTrace: stackTrace);
+      if (!mounted || !_isLoggedIn || generation != _refreshGeneration) return;
+      // Conserver les données déjà affichées si une des lectures échoue.
+      setState(() => _isLoading = false);
+      _overlayEntry?.markNeedsBuild();
+    }
+  }
 
-    if (reverseSearch != null) {
-      _ensureReverseSearchRealtime();
+  Future<void> _applyReverseSearch(
+      Future<ReverseSearchItem?> request, int generation) async {
+    try {
+      final reverseSearch = await request;
+      if (!mounted || !_isLoggedIn || generation != _refreshGeneration) return;
+      setState(() => _activeReverseSearch = reverseSearch);
+      _overlayEntry?.markNeedsBuild();
+      if (reverseSearch != null) _ensureReverseSearchRealtime();
+    } catch (error, stackTrace) {
+      log('Échec du rafraîchissement de la recherche inversée',
+          error: error, stackTrace: stackTrace);
     }
   }
 
@@ -291,9 +332,7 @@ class _TransactionsFloatingButtonState extends State<TransactionsFloatingButton>
         try {
           await getIt<ReverseSearchRepository>().cancelSearch(item.id);
           ToastUtils.showSuccess(description: 'Recherche annulée');
-          if (mounted) {
-            setState(() => _activeReverseSearch = null);
-          }
+          if (mounted) unawaited(_refreshPendingReservations());
         } catch (e) {
           ErrorFeedback.show(e, context: ErrorContext.reverseSearch);
         }
@@ -308,18 +347,6 @@ class _TransactionsFloatingButtonState extends State<TransactionsFloatingButton>
       reservationId: reservation.id,
       reservation: reservation,
       notes: 'Annulé depuis le menu transactions',
-      onCancelled: () {
-        if (mounted) {
-          setState(() {
-            _pendingOwnerReservations = _pendingOwnerReservations
-                .where((r) => r.id != reservation.id)
-                .toList();
-            _pendingPaymentReservations = _pendingPaymentReservations
-                .where((r) => r.id != reservation.id)
-                .toList();
-          });
-        }
-      },
     );
   }
 

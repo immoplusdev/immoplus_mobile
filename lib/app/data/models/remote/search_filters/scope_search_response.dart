@@ -77,9 +77,13 @@ class ScopeSearchItem {
     this.price,
     this.currency,
     this.weekendNightlyPrice,
-    this.isWeekend = false,
+    this.weekendNightlyEnabled = false,
     this.bookingMode,
     this.advanceNoticeDays,
+    this.weeklyDiscountMinNights,
+    this.weeklyDiscountPercent,
+    this.averageRating,
+    this.totalReviews,
     // this.bookingHorizonDays,
     this.typeBienImmobilier,
     this.aLouer = false,
@@ -101,9 +105,13 @@ class ScopeSearchItem {
   final int? price;
   final String? currency;
   final int? weekendNightlyPrice;
-  final bool isWeekend;
+  final bool weekendNightlyEnabled;
   final String? bookingMode;
   final int? advanceNoticeDays;
+  final int? weeklyDiscountMinNights;
+  final num? weeklyDiscountPercent;
+  final double? averageRating;
+  final int? totalReviews;
   // final int? bookingHorizonDays;
   final String? typeBienImmobilier;
   final bool aLouer;
@@ -200,7 +208,8 @@ class ScopeSearchItem {
         source['weekendNightlyPrice'],
         source['weekend_nightly_price'],
       ]),
-      isWeekend: source['isWeekend'] == true || source['is_weekend'] == true,
+      weekendNightlyEnabled: source['weekendNightlyEnabled'] == true ||
+          source['weekend_nightly_enabled'] == true,
       bookingMode: _firstValue([
         source['bookingMode'],
         source['booking_mode'],
@@ -208,6 +217,20 @@ class ScopeSearchItem {
       advanceNoticeDays: _firstInt([
         source['advanceNoticeDays'],
         source['advance_notice_days'],
+      ]),
+      weeklyDiscountMinNights: _firstInt([
+        source['weeklyDiscountMinNights'],
+        source['weekly_discount_min_nights'],
+      ]),
+      weeklyDiscountPercent: _asDouble(
+        source['weeklyDiscountPercent'] ?? source['weekly_discount_percent'],
+      ),
+      averageRating: _asDouble(
+        source['averageRating'] ?? source['average_rating'] ?? source['score'],
+      ),
+      totalReviews: _firstInt([
+        source['totalReviews'],
+        source['total_reviews'],
       ]),
       // bookingHorizonDays: _firstInt([
       //   source['bookingHorizonDays'],

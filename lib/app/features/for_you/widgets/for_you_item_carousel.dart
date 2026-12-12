@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:immoplus/app/design_system/design_system.dart';
 import 'package:immoplus/app/constants/constantes.dart';
 import 'package:immoplus/app/core/network/utils/constants.dart';
+import 'package:immoplus/app/data/models/remote/home_feed/home_feed_list_item.dart';
 import 'package:immoplus/app/data/models/remote/home_feed/home_feed_section.dart';
 import 'package:immoplus/app/features/for_you/see_more_page.dart';
 import 'package:immoplus/app/features/for_you/widgets/for_you_bien_tile.dart';
@@ -26,6 +27,34 @@ class ForYouItemCarousel extends StatelessWidget {
   /// des reviewers) au lieu de la carte compacte classique.
   bool get _isTopRated => section.key == HomeFeedSectionType.topRatedKey;
 
+  /// Calcule la hauteur optimale du carousel en fonction du contenu réel des
+  /// cartes de la section pour éviter un grand espace blanc sous les sections
+  /// standards (sans tarif week-end ni pastille de réduction).
+  double _computeCarouselHeight(List<HomeFeedListItem> items) {
+    if (_isTopRated) return ForYouTopRatedTile.height;
+    if (!_isResidence) return compactResidenceCardHeight;
+
+    bool hasWeekendLine = false;
+    bool hasDiscountBadge = false;
+
+    for (final entry in items) {
+      if (entry.isAd) continue;
+      final res = entry.asResidence;
+      if (res == null) continue;
+      if (res.weekendNightlyPrice != null && res.weekendNightlyPrice! > 0) {
+        hasWeekendLine = true;
+      }
+      if (res.weeklyDiscountPercent != null && res.weeklyDiscountPercent! > 0) {
+        hasDiscountBadge = true;
+      }
+    }
+
+    double height = compactResidenceCardHeight;
+    if (hasWeekendLine) height += 20.0;
+    if (hasDiscountBadge) height += 26.0;
+    return height;
+  }
+
   @override
   Widget build(BuildContext context) {
     final items = section.listItems;
@@ -34,8 +63,7 @@ class ForYouItemCarousel extends StatelessWidget {
     // "Les plus aimées" a de la marge en plus : la pile d'avatars déborde
     // volontairement hors de la carte (coin bas-droite) et ne doit pas être
     // rognée par le viewport de la ListView.
-    final cardHeight =
-        _isTopRated ? ForYouTopRatedTile.height : compactResidenceCardHeight;
+    final cardHeight = _computeCarouselHeight(items);
     final cardGap = _isTopRated ? 12.0 : 18.0;
 
     return Column(

@@ -13,6 +13,7 @@ import 'package:immoplus/app/core/network/utils/session_manager.dart';
 import 'package:immoplus/app/data/models/remote/payment/payment_itent_data.dart';
 import 'package:immoplus/app/data/repositories/reverse_search_repository.dart';
 import 'package:immoplus/app/features/booking/booking_detail_page.dart';
+import 'package:immoplus/app/features/fast-track-book/reservation_pending_smart.dart';
 import 'package:immoplus/app/features/home_page/home_page.dart';
 import 'package:immoplus/app/features/payment_module/components/shared/ticket_clipper.dart';
 import 'package:immoplus/app/features/payment_module/utils/payment_data.dart';
@@ -57,6 +58,10 @@ class _PaymentSuccessTicketViewState extends State<PaymentSuccessTicketView>
   void initState() {
     super.initState();
     _confettiController = AnimationController(vsync: this);
+    if (widget.paymentData.productType == ProductType.reservations.name ||
+        widget.paymentData.productType == ProductType.reverse_searches.name) {
+      ReservationPendingBanner.onPaymentConfirmed(widget.paymentIntentData.id);
+    }
   }
 
   @override

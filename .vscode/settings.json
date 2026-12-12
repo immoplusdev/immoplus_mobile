@@ -4,5 +4,6 @@
   "files.autoSave": "off",
   "files.autoSaveDelay": 500,
   "dart.flutterHotReloadOnSave": "all",
-  "dart.hotReloadOnSave": "all"
+  "dart.hotReloadOnSave": "all",
+  "hackaiz.projectId": "e9874392-edc8-4f39-98a9-a673d36baef7"
 }

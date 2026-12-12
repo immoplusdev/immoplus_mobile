@@ -1,4 +1,3 @@
-import 'package:immoplus/app/design_system/design_system.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,6 +8,7 @@ import 'package:immoplus/app/core/services/navigation_service.dart';
 import 'package:immoplus/app/data/models/auth/customer_registration_body.dart';
 import 'package:immoplus/app/data/models/remote/files/file_data_model.dart';
 import 'package:immoplus/app/features/account/widgets/general_condition_page.dart';
+import 'package:immoplus/app/features/registration/widgets/cgu_checkbox.dart';
 import 'package:immoplus/app/logic/authentification/registration_cubit.dart';
 import 'package:immoplus/app/logic/authentification/registration_cubit_state.dart';
 import 'package:immoplus/app/modules/files_uploader.dart/file_uploader.dart';
@@ -81,43 +81,18 @@ class NumberEmailRegistration extends StatelessWidget {
             ),
           ),
           const Gap(10),
-          ValueListenableBuilder<bool>(
-            valueListenable: _cguNotifier,
-            builder: (BuildContext context, bool value, child) {
-              return Row(
-                children: [
-                  Checkbox(
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30)),
-                      value: value,
-                      fillColor: value
-                          ? WidgetStateProperty.all(
-                              Theme.of(context).colorScheme.primary)
-                          : WidgetStateProperty.all(AppColors.white),
-                      onChanged: (val) {
-                        _cguNotifier.value = !_cguNotifier.value;
-                      }),
-                  Text("j'approuve les"),
-                  TextButton(
-                      onPressed: () {
-                        showModalBottomSheet(
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20)),
-                          isScrollControlled: true,
-                          useRootNavigator: true,
-                          showDragHandle: true,
-                          context: context,
-                          builder: (context) => const FractionallySizedBox(
-                              heightFactor: 0.9, child: GeneralConditionPage()),
-                        );
-                      },
-                      child: Text(
-                        'Termes & conditions',
-                        style: AppTypography.font(
-                            color: Theme.of(context).colorScheme.primary),
-                      )),
-                  const Gap(10),
-                ],
+          CguCheckbox(
+            cguNotifier: _cguNotifier,
+            onTermsTap: () {
+              showModalBottomSheet(
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20)),
+                isScrollControlled: true,
+                useRootNavigator: true,
+                showDragHandle: true,
+                context: context,
+                builder: (context) => const FractionallySizedBox(
+                    heightFactor: 0.9, child: GeneralConditionPage()),
               );
             },
           ),

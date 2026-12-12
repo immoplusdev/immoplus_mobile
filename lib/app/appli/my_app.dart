@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:immoplus/app/design_system/design_system.dart';
 import 'package:immoplus/app/core/config/injection.dart';
 import 'package:immoplus/app/core/services/analytics_service.dart';
+import 'package:immoplus/app/core/services/app_usage_tracker_service.dart';
 import 'package:immoplus/app/core/services/crashlytics_service.dart';
 import 'package:immoplus/app/routes/app_router.dart';
 import 'package:immoplus/app/utils/list_bloc.dart';
@@ -25,12 +26,14 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
+    AppUsageTrackerService.instance.init();
     _trackDeepLinkOnColdStart();
     AppRouter.router.routeInformationProvider.addListener(_onRouteChanged);
   }
 
   @override
   void dispose() {
+    AppUsageTrackerService.instance.dispose();
     AppRouter.router.routeInformationProvider.removeListener(_onRouteChanged);
     super.dispose();
   }

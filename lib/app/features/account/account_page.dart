@@ -21,8 +21,11 @@ import 'package:immoplus/app/features/messaging/widgets/message_composer_sheet.d
 import 'package:immoplus/app/features/account/widgets/general_condition_page.dart';
 import 'package:immoplus/app/features/account/widgets/profile_hearder.dart';
 import 'package:immoplus/app/features/account/widgets/settings_tile.dart';
+import 'package:immoplus/app/features/account/widgets/notification_toggle_tile.dart';
 import 'package:immoplus/app/features/authentification/authentification_page.dart';
 import 'package:immoplus/app/features/booking_history/booking_history_page.dart';
+import 'package:immoplus/app/features/hotel/pages/hotel_stays_page.dart';
+import 'package:immoplus/app/features/hotel/widgets/hotel_stay_icon.dart';
 import 'package:immoplus/app/features/notification/pages/notification_page.dart';
 import 'package:immoplus/app/features/paymebt_history/my_payments_page.dart';
 import 'package:immoplus/app/features/visit_history/visit_history_page.dart';
@@ -378,21 +381,16 @@ class _AccountPageState extends State<AccountPage> {
         ),
         _buildCredentialsTile(),
         _buildTermsTile(SettingsTile.shapeMiddle),
-        if (!kReleaseMode)
-          _buildCrashlyticsTestTile(SettingsTile.shapeMiddle),
-        SettingsTile(
+        if (!kReleaseMode) _buildCrashlyticsTestTile(SettingsTile.shapeMiddle),
+        NotificationToggleTile(
           shape: SettingsTile.shapeLast,
           leading: _iconLeading(
-              FaIcon(FontAwesomeIcons.gears, size: 18, color: _kIconColor)),
-          title: 'Permissions',
-          titleColor: _kLabelColor,
-          trailingColor: _kTrailingColor,
+              Icon(notificationToggleIcon, size: 20, color: _kIconColor)),
           titleStyle: AppTypography.bodyLarge.copyWith(
             fontWeight: FontWeight.w500,
             color: _kLabelColor,
             height: 1.25,
           ),
-          onTap: () => AppDialog.showOpenSettingsDialog(context),
         ),
         _buildProBadgeTile(shape: SettingsTile.shapeMiddle),
       ]),
@@ -429,6 +427,23 @@ class _AccountPageState extends State<AccountPage> {
             height: 1.25,
           ),
           onTap: () => context.pushNamed(BookingHistoryPage.name),
+        ),
+        SettingsTile(
+          shape: SettingsTile.shapeMiddle,
+          leading: _iconLeading(HotelStayIcon(
+            size: 20,
+            color: _kIconColor,
+            backgroundColor: _kIconBg,
+          )),
+          title: 'Mes séjours à l’hôtel',
+          titleColor: _kLabelColor,
+          trailingColor: _kTrailingColor,
+          titleStyle: AppTypography.bodyLarge.copyWith(
+            fontWeight: FontWeight.w500,
+            color: _kLabelColor,
+            height: 1.25,
+          ),
+          onTap: () => context.pushNamed(HotelStaysPage.name),
         ),
         // SettingsTile(
         //   shape: SettingsTile.shapeLast,

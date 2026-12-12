@@ -11,6 +11,7 @@ import 'package:immoplus/app/data/models/remote/home_feed/property_badge_dto.dar
 import 'package:immoplus/app/design_system/design_system.dart';
 import 'package:immoplus/app/features/estate_detail/estate_page.dart';
 import 'package:immoplus/app/features/residence_detail/residence_page.dart';
+import 'package:immoplus/app/widgets/tickets_cards/components/residence_rotating_badge.dart';
 import 'package:immoplus/app/utils/currency_formatter.dart';
 import 'package:immoplus/app/utils/utils.dart';
 import 'package:shimmer/shimmer.dart';
@@ -26,8 +27,12 @@ class ForYouVerticalCard extends StatelessWidget {
   final int? price;
   final String? currency;
   final int? weekendNightlyPrice;
-  final bool isWeekend;
+  final bool weekendNightlyEnabled;
   final int? advanceNoticeDays;
+  final int? weeklyDiscountMinNights;
+  final num? weeklyDiscountPercent;
+  final double? averageRating;
+  final int? totalReviews;
   final bool isRent;
   final bool isResidence;
   final String? description;
@@ -44,8 +49,12 @@ class ForYouVerticalCard extends StatelessWidget {
     this.price,
     this.currency,
     this.weekendNightlyPrice,
-    this.isWeekend = false,
+    this.weekendNightlyEnabled = false,
     this.advanceNoticeDays,
+    this.weeklyDiscountMinNights,
+    this.weeklyDiscountPercent,
+    this.averageRating,
+    this.totalReviews,
     this.isRent = false,
     this.isResidence = false,
     this.description,
@@ -59,6 +68,26 @@ class ForYouVerticalCard extends StatelessWidget {
 
   bool get _hasWeekendPrice =>
       isResidence && weekendNightlyPrice != null && weekendNightlyPrice! > 0;
+
+  bool get _hasRating =>
+      isResidence && averageRating != null && averageRating! > 0;
+
+  bool get _hasWeeklyDiscount =>
+      isResidence &&
+      weeklyDiscountPercent != null &&
+      weeklyDiscountPercent! > 0;
+
+  String get _weeklyDiscountLabel {
+    final pct = weeklyDiscountPercent!;
+    final pctStr = pct == pct.roundToDouble()
+        ? pct.toInt().toString()
+        : pct.toStringAsFixed(1);
+    final minNights =
+        (weeklyDiscountMinNights != null && weeklyDiscountMinNights! > 0)
+            ? weeklyDiscountMinNights!
+            : 7;
+    return 'Réduction de $pctStr % à partir de $minNights nuits.';
+  }
 
   String get _advanceNoticeLabel {
     final days = advanceNoticeDays ?? 0;
@@ -124,8 +153,12 @@ class ForYouVerticalCard extends StatelessWidget {
       price: residence.pricePerNight,
       currency: residence.currency ?? 'FCFA',
       weekendNightlyPrice: residence.weekendNightlyPrice,
-      isWeekend: residence.isWeekend,
+      weekendNightlyEnabled: residence.weekendNightlyEnabled,
       advanceNoticeDays: residence.advanceNoticeDays,
+      weeklyDiscountMinNights: residence.weeklyDiscountMinNights,
+      weeklyDiscountPercent: residence.weeklyDiscountPercent,
+      averageRating: residence.averageRating,
+      totalReviews: residence.totalReviews,
       isRent: true,
       isResidence: true,
       description: residence.description,
@@ -169,6 +202,10 @@ class ForYouVerticalCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _buildTitle(),
+                    if (_hasRating) ...[
+                      const Gap(6),
+                      _buildRating(),
+                    ],
                     const Gap(8),
                     _buildChipsAndBadge(),
                     if (price != null || _hasWeekendPrice) ...[
@@ -232,46 +269,52 @@ class ForYouVerticalCard extends StatelessWidget {
                 ),
               ),
             ),
-            if (_hasAdvanceNotice)
+            if (_hasAdvanceNotice || _hasWeeklyDiscount)
               Positioned(
                 top: 12,
                 left: 12,
                 right: 12,
                 child: Align(
                   alignment: Alignment.topLeft,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: AppColors.white,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Iconsax.calendar_1,
-                          size: 13,
-                          color: AppColors.black,
-                        ),
-                        const Gap(5),
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              _advanceNoticeLabel,
-                              maxLines: 1,
-                              style: AppTypography.font(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.black,
-                              ),
+                  child: ResidenceRotatingBadge(
+                    noticeBadge: _hasAdvanceNotice
+                        ? Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: AppColors.white,
+                              borderRadius: BorderRadius.circular(20),
                             ),
-                          ),
-                        ),
-                      ],
-                    ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Iconsax.calendar_1,
+                                  size: 13,
+                                  color: AppColors.black,
+                                ),
+                                const Gap(5),
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      _advanceNoticeLabel,
+                                      maxLines: 1,
+                                      style: AppTypography.font(
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.black,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : null,
+                    discountBadge:
+                        _hasWeeklyDiscount ? _buildWeeklyDiscountBadge() : null,
                   ),
                 ),
               ),
@@ -291,6 +334,93 @@ class ForYouVerticalCard extends StatelessWidget {
       ),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
+    );
+  }
+
+  Widget _buildRating() {
+    return Row(
+      children: [
+        Icon(
+          Iconsax.star1,
+          size: 15,
+          color: AppColors.primary,
+        ),
+        const Gap(4),
+        Text(
+          averageRating!.toStringAsFixed(1),
+          style: AppTypography.font(
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+            color: AppColors.black,
+          ),
+        ),
+        if (totalReviews != null && totalReviews! > 0) ...[
+          const Gap(4),
+          Text(
+            '($totalReviews avis)',
+            style: AppTypography.font(
+              color: AppColors.immoTextSecondary,
+              fontSize: 13,
+            ),
+          ),
+        ],
+        if (location != null && location!.trim().isNotEmpty) ...[
+          const Gap(6),
+          Text(
+            '·',
+            style: AppTypography.font(
+              color: AppColors.immoTextSecondary,
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+            ),
+          ),
+          const Gap(6),
+          Expanded(
+            child: Text(
+              location!,
+              style: AppTypography.font(
+                color: AppColors.immoTextSecondary,
+                fontSize: 13,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildWeeklyDiscountBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.local_offer_outlined,
+              size: 13, color: AppColors.black),
+          const Gap(5),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                _weeklyDiscountLabel,
+                maxLines: 1,
+                style: AppTypography.font(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.black,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -358,7 +488,7 @@ class ForYouVerticalCard extends StatelessWidget {
     if (_hasWeekendPrice) {
       final formattedWeekend =
           CurrencyFormatter().format(weekendNightlyPrice.toString());
-      if (isWeekend) {
+      if (weekendNightlyEnabled) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,

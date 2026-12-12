@@ -16,6 +16,7 @@ import 'package:immoplus/app/features/residence_detail/residence_page.dart';
 import 'package:immoplus/app/utils/currency_formatter.dart';
 import 'package:immoplus/app/utils/utils.dart';
 import 'package:immoplus/app/widgets/tickets_cards/components/rating_component.dart';
+import 'package:immoplus/app/widgets/tickets_cards/components/residence_rotating_badge.dart';
 import 'package:shimmer/shimmer.dart';
 
 class CompactResidenceCard extends StatefulWidget {
@@ -41,6 +42,31 @@ class CompactResidenceCard extends StatefulWidget {
 class _CompactResidenceCardState extends State<CompactResidenceCard> {
   final favoriesUtils = getIt<FavoriesUtils>();
   final ValueNotifier<bool> _liked = ValueNotifier(false);
+
+  double? get _ratingValue =>
+      widget.residence.averageRating ?? widget.residence.score?.toDouble();
+
+  bool get _hasRating => _ratingValue != null && _ratingValue! > 0;
+
+  bool get _hasAdvanceNotice =>
+      widget.residence.advanceNoticeDays != null &&
+      widget.residence.advanceNoticeDays! > 0;
+
+  bool get _hasWeeklyDiscount =>
+      widget.residence.weeklyDiscountPercent != null &&
+      widget.residence.weeklyDiscountPercent! > 0;
+
+  String get _weeklyDiscountLabel {
+    final pct = widget.residence.weeklyDiscountPercent!;
+    final pctStr = pct == pct.roundToDouble()
+        ? pct.toInt().toString()
+        : pct.toStringAsFixed(1);
+    final minNights = (widget.residence.weeklyDiscountMinNights != null &&
+            widget.residence.weeklyDiscountMinNights! > 0)
+        ? widget.residence.weeklyDiscountMinNights!
+        : 7;
+    return 'Réduction de $pctStr % à partir de $minNights nuits.';
+  }
 
   @override
   void initState() {
@@ -87,51 +113,59 @@ class _CompactResidenceCardState extends State<CompactResidenceCard> {
                     // Image de fond
                     _buildBackgroundImage(),
 
-                    if (widget.residence.advanceNoticeDays != null &&
-                        widget.residence.advanceNoticeDays! > 0)
+                    if (_hasAdvanceNotice || _hasWeeklyDiscount)
                       Positioned(
                         top: 10,
                         left: 10,
                         right: 10,
                         child: Align(
                           alignment: Alignment.topLeft,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.white,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Iconsax.calendar_1,
-                                  size: 11,
-                                  color: AppColors.black,
-                                ),
-                                const Gap(4),
-                                Flexible(
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    alignment: Alignment.centerLeft,
-                                    child: Text(
-                                      widget.residence.advanceNoticeDays == 1
-                                          ? 'Réserver au moins 1 jour en avance.'
-                                          : 'Réserver au moins ${widget.residence.advanceNoticeDays} jours en avance.',
-                                      maxLines: 1,
-                                      style: AppTypography.font(
-                                        fontSize: 8.5,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.black,
-                                      ),
+                          child: ResidenceRotatingBadge(
+                            noticeBadge: _hasAdvanceNotice
+                                ? Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
                                     ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.white,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Iconsax.calendar_1,
+                                          size: 11,
+                                          color: AppColors.black,
+                                        ),
+                                        const Gap(4),
+                                        Flexible(
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            alignment: Alignment.centerLeft,
+                                            child: Text(
+                                              widget.residence
+                                                          .advanceNoticeDays ==
+                                                      1
+                                                  ? 'Réserver au moins 1 jour en avance.'
+                                                  : 'Réserver au moins ${widget.residence.advanceNoticeDays} jours en avance.',
+                                              maxLines: 1,
+                                              style: AppTypography.font(
+                                                fontSize: 8.5,
+                                                fontWeight: FontWeight.w500,
+                                                color: AppColors.black,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                : null,
+                            discountBadge: _hasWeeklyDiscount
+                                ? _buildWeeklyDiscountBadge()
+                                : null,
                           ),
                         ),
                       )
@@ -228,17 +262,10 @@ class _CompactResidenceCardState extends State<CompactResidenceCard> {
             overflow: TextOverflow.ellipsis,
           ),
 
-        // Localisation
-        if (widget.showLocation) ...[
+        // Note moyenne + Avis + Localisation
+        if ((widget.showRating && _hasRating) || widget.showLocation) ...[
           const Gap(3),
-          Text(
-            "${widget.residence.adresse}${widget.residence.communeModel?.name != null ? ', ${widget.residence.communeModel!.name}' : ''}",
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.gray500,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          _buildRatingAndLocation(),
         ],
 
         const Gap(8),
@@ -246,7 +273,7 @@ class _CompactResidenceCardState extends State<CompactResidenceCard> {
         // Prix
         if (widget.residence.weekendNightlyPrice != null &&
             widget.residence.weekendNightlyPrice! > 0) ...[
-          if (widget.residence.isWeekend) ...[
+          if (widget.residence.weekendNightlyEnabled) ...[
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
@@ -350,6 +377,99 @@ class _CompactResidenceCardState extends State<CompactResidenceCard> {
           ),
         ],
       ],
+    );
+  }
+
+  Widget _buildRatingAndLocation() {
+    final locationText =
+        "${widget.residence.adresse}${widget.residence.communeModel?.name != null ? ', ${widget.residence.communeModel!.name}' : ''}"
+            .trim();
+    final hasLocation = widget.showLocation && locationText.isNotEmpty;
+    final showRatingText = widget.showRating && _hasRating;
+    final reviewsCount = widget.residence.totalReviews;
+
+    return Row(
+      children: [
+        if (showRatingText) ...[
+          Icon(
+            Iconsax.star1,
+            size: 13,
+            color: AppColors.primary,
+          ),
+          const Gap(3),
+          Text(
+            _ratingValue!.toStringAsFixed(1),
+            style: AppTypography.bodySmall.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppColors.gray950,
+            ),
+          ),
+          if (reviewsCount != null && reviewsCount > 0) ...[
+            const Gap(2),
+            Text(
+              '($reviewsCount avis)',
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.gray500,
+              ),
+            ),
+          ],
+          if (hasLocation) ...[
+            const Gap(4),
+            Text(
+              '·',
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.gray500,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const Gap(4),
+          ],
+        ],
+        if (hasLocation)
+          Expanded(
+            child: Text(
+              locationText,
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.gray500,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildWeeklyDiscountBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.local_offer_outlined,
+              size: 11, color: AppColors.black),
+          const Gap(4),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                _weeklyDiscountLabel,
+                maxLines: 1,
+                style: AppTypography.font(
+                  fontSize: 8.5,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.black,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

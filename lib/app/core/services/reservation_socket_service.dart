@@ -21,11 +21,14 @@ class ReservationSocketService {
   static io.Socket? _socket;
 
   /// Statuts qui concernent le client (cf. table §3 du guide WebSocket) :
-  /// propriétaire a accepté/refusé, ou paiement validé. `client_annule_reservation`
-  /// est émis vers le propriétaire, pas vers le client — volontairement exclu.
+  /// Création, acceptation/refus, annulation, expiration et paiement validé.
+  /// Certaines transitions sont aujourd'hui émises uniquement vers le
+  /// propriétaire ; la relecture périodique couvre aussi ces cas.
   static const Set<String> _clientRelevantStatuses = {
+    'en_attente_reponse_proprietaire',
     'en_attente_paiement_client',
     'proprietaire_annule_reservation',
+    'client_annule_reservation',
     'valide',
     'rejete',
     'proprietaire_sans_reponse',
@@ -55,7 +58,11 @@ class ReservationSocketService {
           .build(),
     );
 
-    _socket!.onConnect((_) => dev.log('connecté', name: 'ReservationSocket'));
+    _socket!.onConnect((_) {
+      dev.log('connecté', name: 'ReservationSocket');
+      // Une reconnexion peut avoir manqué des transitions, dont une expiration.
+      ReservationPendingBanner.refresh();
+    });
     _socket!.onDisconnect(
         (reason) => dev.log('déconnecté: $reason', name: 'ReservationSocket'));
     _socket!.onConnectError(

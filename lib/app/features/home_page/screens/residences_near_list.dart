@@ -12,6 +12,7 @@ import 'package:immoplus/app/data/enums/ad_placement.dart';
 import 'package:immoplus/app/data/enums/ad_type.dart';
 import 'package:immoplus/app/data/models/remote/ads/ad_campaign_model.dart';
 import 'package:immoplus/app/logic/ads/ads_cubit.dart';
+import 'package:immoplus/app/features/home_page/screens/residences_list.dart';
 import 'package:immoplus/app/widgets/ads/ad_widget.dart';
 import 'package:immoplus/app/data/models/remote/residence/residence_model.dart';
 import 'package:immoplus/app/data/repositories/residence_repository.dart';
@@ -243,7 +244,10 @@ class _ResidencesNearListState extends State<ResidencesNearList> {
         ),
         const Gap(12),
         SizedBox(
-          height: _locationError ? null : compactResidenceCardHeight,
+          height: _locationError
+              ? null
+              : ResidencesHorizontalListByLocation.computeCarouselHeight(
+                  _nearResidences),
           child: _buildContent(),
         ),
         if (!_isLoading &&

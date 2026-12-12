@@ -52,6 +52,7 @@ class ErrorInterceptor extends Interceptor {
     final requiresLogout = apiErrorResponse?.requiresLogout == true;
     final isSilent = requiresLogout ||
         _silentErrorCodes.contains(apiErrorResponse?.errorCode) ||
+        err.requestOptions.path.contains('/me/app-sessions') ||
         _isBackgroundRead(err.requestOptions);
     final appError = AppErrorMapper.fromDio(err, forceSilent: isSilent);
 
