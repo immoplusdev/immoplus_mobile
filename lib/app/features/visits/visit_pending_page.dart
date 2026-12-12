@@ -18,7 +18,7 @@ import 'package:immoplus/app/features/payment_module/utils/visit_utils.dart';
 import 'package:immoplus/app/design_system/design_system.dart';
 import 'package:immoplus/app/utils/contact_utils.dart';
 import 'package:immoplus/app/utils/utils.dart';
-import 'package:map_launcher/map_launcher.dart';
+import 'package:immoplus/app/utils/map_directions_helper.dart';
 
 class VisitPendingPage extends StatefulWidget {
   static const String name = 'visit_pending';
@@ -1167,27 +1167,9 @@ class _VisitPendingPageState extends State<VisitPendingPage>
       return;
     }
 
-    final destination = Coords(
-      bienImmo.position.coordinates![1],
-      bienImmo.position.coordinates![0],
+    await MapDirectionsHelper.openDirections(
+      coordinates: bienImmo.position.coordinates,
+      destinationTitle: bienImmo.nom,
     );
-
-    if (await MapLauncher.isMapAvailable(MapType.google) ?? false) {
-      MapLauncher.showDirections(
-        destinationTitle: bienImmo.nom,
-        destination: destination,
-        directionsMode: DirectionsMode.driving,
-        mapType: MapType.google,
-      );
-    } else {
-      final availableMaps = await MapLauncher.installedMaps;
-      if (availableMaps.isNotEmpty) {
-        await availableMaps.first.showDirections(
-          destinationTitle: bienImmo.nom,
-          destination: destination,
-          directionsMode: DirectionsMode.driving,
-        );
-      }
-    }
   }
 }

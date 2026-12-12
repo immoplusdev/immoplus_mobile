@@ -26,9 +26,9 @@ import 'package:immoplus/app/design_system/design_system.dart';
 import 'package:immoplus/app/utils/booking_utils.dart';
 import 'package:immoplus/app/utils/contact_utils.dart';
 import 'dart:async';
+import 'package:immoplus/app/utils/map_directions_helper.dart';
 import 'package:immoplus/app/utils/utils.dart';
 import 'package:intl/intl.dart';
-import 'package:map_launcher/map_launcher.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:immoplus/app/data/enums/ad_placement.dart';
 import 'package:immoplus/app/widgets/ads/ad_widget.dart';
@@ -457,33 +457,10 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
                         icon: Iconsax.location,
                         label: "Voir l'itinéraire",
                         iconColor: AppColors.primary,
-                        onTap: () async {
-                          if (await MapLauncher.isMapAvailable(
-                                  MapType.google) ??
-                              false) {
-                            MapLauncher.showDirections(
-                              destinationTitle: res.residence.nom,
-                              destination: Coords(
-                                res.residence.position.coordinates![1],
-                                res.residence.position.coordinates![0],
-                              ),
-                              directionsMode: DirectionsMode.driving,
-                              mapType: MapType.google,
-                            );
-                          } else {
-                            final maps = await MapLauncher.installedMaps;
-                            if (maps.isNotEmpty) {
-                              maps.first.showDirections(
-                                destinationTitle: res.residence.nom,
-                                destination: Coords(
-                                  res.residence.position.coordinates![1],
-                                  res.residence.position.coordinates![0],
-                                ),
-                                directionsMode: DirectionsMode.driving,
-                              );
-                            }
-                          }
-                        },
+                        onTap: () => MapDirectionsHelper.openDirections(
+                          coordinates: res.residence.position.coordinates,
+                          destinationTitle: res.residence.nom,
+                        ),
                       ),
                       const _CardDivider(),
                       _ActionRow(

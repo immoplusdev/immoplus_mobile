@@ -24,7 +24,7 @@ import 'package:immoplus/app/utils/contact_utils.dart';
 import 'package:immoplus/app/utils/utils.dart';
 import 'package:immoplus/app/widgets/payment_status_section.dart';
 import 'package:immoplus/app/widgets/service_status_section.dart';
-import 'package:map_launcher/map_launcher.dart';
+import 'package:immoplus/app/utils/map_directions_helper.dart';
 
 class VisitDetailPage extends StatefulWidget {
   const VisitDetailPage({super.key, required this.id});
@@ -604,26 +604,10 @@ class _VisitDetailPageState extends State<VisitDetailPage> {
   }
 
   Future<void> _openMaps(RECEIVE_VISIT state) async {
-    final bienImmo = state.demandeVisitResponse.data.bienImmobilier!;
-    final destination = Coords(
-      bienImmo.position.coordinates![1],
-      bienImmo.position.coordinates![0],
+    final bienImmo = state.demandeVisitResponse.data.bienImmobilier;
+    await MapDirectionsHelper.openDirections(
+      coordinates: bienImmo?.position.coordinates,
+      destinationTitle: bienImmo?.nom ?? 'Destination',
     );
-
-    if (await MapLauncher.isMapAvailable(MapType.google) ?? false) {
-      MapLauncher.showDirections(
-        destinationTitle: bienImmo.nom,
-        destination: destination,
-        directionsMode: DirectionsMode.driving,
-        mapType: MapType.google,
-      );
-    } else {
-      final availableMaps = await MapLauncher.installedMaps;
-      await availableMaps.first.showDirections(
-        destinationTitle: bienImmo.nom,
-        destination: destination,
-        directionsMode: DirectionsMode.driving,
-      );
-    }
   }
 }

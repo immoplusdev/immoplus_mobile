@@ -50,6 +50,10 @@
 		<string>kakaomap</string>
 		<string>tmap</string>
 		<string>szn-mapy</string>
+		<string>fbapi</string>
+		<string>fb-messenger-share-api</string>
+		<string>fbauth2</string>
+		<string>fbshareextension</string>
 	</array>
 	<key>NSAppTransportSecurity</key>
     <dict>
@@ -100,14 +104,6 @@
 	<string>f870bbd7caa1ca5344f9aaeda75fe13b</string>
 	<key>FacebookDisplayName</key>
 	<string>Immo Plus</string>
-
-	<key>LSApplicationQueriesSchemes</key>
-	<array>
-	<string>fbapi</string>
-	<string>fb-messenger-share-api</string>
-	<string>fbauth2</string>
-	<string>fbshareextension</string>
-	</array>
 <!-- FACEBOOK&GOOGLE CONFIG END HERE -->
 
 	<key>LSRequiresIPhoneOS</key>
