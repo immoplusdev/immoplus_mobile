@@ -19,6 +19,7 @@ import 'package:immoplus/app/data/repositories/residence_repository.dart';
 import 'package:immoplus/app/constants/constantes.dart';
 import 'package:immoplus/app/features/fast-track-book/reservation_engagement.dart';
 import 'package:immoplus/app/features/fast-track-book/reservation_pending_smart.dart';
+import 'package:immoplus/app/features/imatch_v2/data/imatch_v2_repository.dart';
 import 'package:immoplus/app/features/payment_module/bloc/payment_cubit.dart';
 import 'package:immoplus/app/features/payment_module/components/paystack/paystack_payment_page.dart';
 import 'package:immoplus/app/features/payment_module/components/paystack/pending_paystack_store.dart';
@@ -97,12 +98,44 @@ class _OperatorsSelectorPageState extends State<OperatorsSelectorPage> {
     }
   }
 
-  void _onPay() {
+  Future<void> _onPay() async {
     final operator = _selected;
     if (operator == null) {
       EasyLoading.showToast('Choisissez un moyen de paiement.');
       return;
     }
+
+    // Parcours Imatch V2 : revalider et bloquer temporairement la résidence
+    // avant de lancer le flow de paiement existant (le montant n'est jamais
+    // envoyé par le mobile).
+    if (widget.paymentPageAdapter.isImatchV2) {
+      if (_isLoading) return;
+      setState(() => _isLoading = true);
+      try {
+        final result = await ImatchV2Repository().initPayment(
+          sessionId: widget.paymentPageAdapter.imatchSessionId!,
+          listingId: widget.paymentPageAdapter.imatchListingId!,
+          paymentMethod: operator.value,
+        );
+        widget.paymentPageAdapter.onImatchPaymentInitialized?.call(result);
+        if (result.reservationId != null && result.reservationId!.isNotEmpty) {
+          widget.paymentPageAdapter.itemId = result.reservationId!;
+        }
+        if (result.amountDue > 0) {
+          widget.paymentPageAdapter.amount = result.amountDue;
+          if (mounted) setState(() => _amount = result.amountDue);
+        }
+      } catch (e) {
+        if (mounted) {
+          ErrorFeedback.show(e, context: ErrorContext.paymentInitiation);
+        }
+        return;
+      } finally {
+        if (mounted) setState(() => _isLoading = false);
+      }
+      if (!mounted) return;
+    }
+
     context.read<PaymentCubit>().init();
     OrderPaymentController.selectedOperator = operator;
     getIt<AnalyticsService>().logAddPaymentInfo(

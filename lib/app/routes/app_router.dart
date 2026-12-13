@@ -48,6 +48,9 @@ import 'package:immoplus/app/features/home_page/screens/location_residences_page
 import 'package:immoplus/app/features/home_page/screens/location_biens_page.dart';
 import 'package:immoplus/app/features/home_page/screens/location_furnitures_page.dart';
 import 'package:immoplus/app/utils/filter_handler.dart';
+import 'package:immoplus/app/features/imatch_v2/pages/project_intent_page.dart';
+import 'package:immoplus/app/features/imatch_v2/pages/imatch_criteria_page.dart';
+import 'package:immoplus/app/features/imatch_v2/pages/imatch_deck_page.dart';
 import 'package:immoplus/app/features/my_choice/my_choice_page.dart';
 import 'package:immoplus/app/features/home_page/screens/best_rated_residences_page.dart';
 import 'package:immoplus/app/features/home_page/screens/reduction_residences_page.dart';
@@ -193,6 +196,20 @@ class AppRouter {
         path: '/',
         name: SplashScreen.name,
         builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: ProjectIntentPage.routePath,
+        name: ProjectIntentPage.name,
+        builder: (context, state) => ProjectIntentPage(
+          canPop: state.extra as bool? ?? false,
+        ),
+      ),
+      GoRoute(
+        path: ImatchCriteriaPage.routePath,
+        name: ImatchCriteriaPage.name,
+        builder: (context, state) => ImatchCriteriaPage(
+          forceNewSession: state.extra as bool? ?? false,
+        ),
       ),
 
       GoRoute(
@@ -612,10 +629,12 @@ class AppRouter {
             ),
           ),
           GoRoute(
-            path: MyChoicePage.routePath,
+            path: ImatchDeckPage.routePath,
             name: MyChoicePage.name,
             pageBuilder: (context, state) => const NoTransitionPage(
-              child: MyChoicePage(),
+              // TODO: Ancien Imatch (MyChoicePage) remplacé par ImatchDeckPage (Imatch V2)
+              // child: MyChoicePage(),
+              child: ImatchDeckPage(),
             ),
           ),
           GoRoute(

@@ -17,16 +17,21 @@ class BudgetSelectionSheet extends StatefulWidget {
       BuildContext context, double initialMin, double initialMax) {
     return showModalBottomSheet<({double min, double max})>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
+      backgroundColor: AppColors.white,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (ctx) => SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(ctx).viewInsets.bottom,
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(ctx).viewInsets.bottom,
+            ),
+            child: BudgetSelectionSheet(
+                initialMin: initialMin, initialMax: initialMax),
           ),
-          child: BudgetSelectionSheet(
-              initialMin: initialMin, initialMax: initialMax),
         ),
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:immoplus/app/data/models/remote/reservations/payment_requirement.dart';
+import 'package:immoplus/app/features/imatch_v2/data/imatch_v2_models.dart';
 import 'package:intl/intl.dart';
 import 'package:immoplus/app/data/models/remote/reservations/reservation_model.dart';
 import 'package:immoplus/app/utils/utils.dart';
@@ -77,11 +78,28 @@ class PaymentPageAdapter<T> {
   int amount;
   T? extra;
   PaymentSummary? summary;
+
+  /// Champs optionnels pour le parcours Imatch V2 : avant de lancer le flow de
+  /// paiement existant, `OperatorsSelectorPage` appelle
+  /// `POST /v2/reverse-searches/sessions/:sessionId/cards/:listingId/payment`.
+  final String? imatchSessionId;
+  final String? imatchListingId;
+  final void Function(ImatchPaymentResult result)? onImatchPaymentInitialized;
+
+  bool get isImatchV2 =>
+      imatchSessionId != null &&
+      imatchSessionId!.isNotEmpty &&
+      imatchListingId != null &&
+      imatchListingId!.isNotEmpty;
+
   PaymentPageAdapter({
     required this.itemId,
     required this.collection,
     required this.amount,
     this.extra,
     this.summary,
+    this.imatchSessionId,
+    this.imatchListingId,
+    this.onImatchPaymentInitialized,
   });
 }
