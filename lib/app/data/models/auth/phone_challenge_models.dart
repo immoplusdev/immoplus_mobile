@@ -136,12 +136,14 @@ class PhoneChallengeProfileDto {
   final String lastName;
   final String birthDate;
   final String? proKind;
+  final String? referralCode;
 
   const PhoneChallengeProfileDto({
     required this.firstName,
     required this.lastName,
     required this.birthDate,
     this.proKind,
+    this.referralCode,
   });
 
   factory PhoneChallengeProfileDto.fromJson(Map<String, dynamic> json) {
@@ -150,6 +152,7 @@ class PhoneChallengeProfileDto {
       lastName: json['lastName']?.toString() ?? '',
       birthDate: json['birthDate']?.toString() ?? '',
       proKind: json['proKind']?.toString(),
+      referralCode: json['referralCode']?.toString(),
     );
   }
 
@@ -158,6 +161,8 @@ class PhoneChallengeProfileDto {
         'lastName': lastName,
         'birthDate': birthDate,
         'proKind': proKind,
+        if (referralCode != null && referralCode!.trim().isNotEmpty)
+          'referralCode': referralCode!.trim().toUpperCase(),
       };
 }
 

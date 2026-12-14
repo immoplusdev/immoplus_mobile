@@ -77,11 +77,13 @@ class PaymentPageAdapter<T> {
   int amount;
   T? extra;
   PaymentSummary? summary;
+  String? promoCode;
   PaymentPageAdapter({
     required this.itemId,
     required this.collection,
     required this.amount,
     this.extra,
     this.summary,
+    this.promoCode,
   });
 }

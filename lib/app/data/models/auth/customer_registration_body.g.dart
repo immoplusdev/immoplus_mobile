@@ -18,6 +18,7 @@ _$CustomerRegistrationBodyImpl _$$CustomerRegistrationBodyImplFromJson(
       token: json['token'] as String?,
       provider: json['provider'] as String?,
       birthDate: json['birthDate'] as String?,
+      referralCode: json['referralCode'] as String?,
     );
 
 Map<String, dynamic> _$$CustomerRegistrationBodyImplToJson(
@@ -32,4 +33,5 @@ Map<String, dynamic> _$$CustomerRegistrationBodyImplToJson(
       'token': instance.token,
       'provider': instance.provider,
       'birthDate': instance.birthDate,
+      if (instance.referralCode case final value?) 'referralCode': value,
     };

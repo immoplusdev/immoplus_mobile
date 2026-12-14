@@ -39,12 +39,14 @@ class StripePage extends StatefulWidget {
     required this.orderID,
     required this.amount,
     this.extra,
+    this.promoCode,
   });
 
   final String productType;
   final String orderID;
   final int amount;
   final Object? extra;
+  final String? promoCode;
 
   @override
   State<StripePage> createState() => _StripePageState();
@@ -72,6 +74,7 @@ class _StripePageState extends State<StripePage> {
       orderID: widget.orderID,
       amount: widget.amount,
       extra: widget.extra,
+      promoCode: widget.promoCode,
       child: ListenableBuilder(
         listenable: _controller,
         builder: (context, _) {

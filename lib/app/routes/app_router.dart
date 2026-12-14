@@ -3,6 +3,7 @@ import 'package:immoplus/app/features/wallet/pages/withdrawal_request_page.dart'
 import 'package:immoplus/app/features/wallet/pages/wallet_page.dart';
 import 'package:immoplus/app/features/wallet/pages/wallet_transactions_page.dart';
 import 'package:immoplus/app/features/wallet/pages/withdrawal_success_page.dart';
+import 'package:immoplus/app/features/referral/pages/referral_page.dart';
 import 'package:immoplus/app/core/enums/analytics/residence_entry_point.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
@@ -276,6 +277,11 @@ class AppRouter {
         path: WalletPage.routePath(),
         name: WalletPage.name,
         builder: (context, state) => const WalletPage(),
+      ),
+      GoRoute(
+        path: ReferralPage.routePath(),
+        name: ReferralPage.name,
+        builder: (context, state) => const ReferralPage(),
       ),
       GoRoute(
         path: WithdrawalRequestPage.routePath(),

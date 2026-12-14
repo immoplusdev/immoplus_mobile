@@ -22,6 +22,7 @@ class PaymentServices {
     required String collection,
     required String itemID,
     String? otp,
+    String? promoCode,
     required Function(PaymentItentData p) onSuccess,
     required Function() onFailed,
     dynamic extra,
@@ -56,6 +57,7 @@ class PaymentServices {
           paymentMethod: OrderPaymentController.selectedOperator.value,
           paymentCredentials: number.trim(),
           otp: otp,
+          promoCode: promoCode,
         ));
       }
 

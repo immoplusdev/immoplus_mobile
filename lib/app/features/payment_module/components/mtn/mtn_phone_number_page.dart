@@ -137,6 +137,7 @@ class _MtnNumberPageState extends State<MtnNumberPage> {
       number: number,
       collection: paymentData.productType,
       itemID: paymentData.orderID,
+      promoCode: paymentData.promoCode,
       extra: paymentData.extra,
       onSuccess: (paymentIntentData) {
         if (!mounted) return;

@@ -15,6 +15,7 @@ class CustomerRegistrationBody with _$CustomerRegistrationBody {
     String? token,
     String? provider,
     String? birthDate,
+    @JsonKey(includeIfNull: false) String? referralCode,
   }) = _CustomerRegistrationBody;
 
   factory CustomerRegistrationBody.fromJson(Map<String, dynamic> json) =>

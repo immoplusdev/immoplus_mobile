@@ -42,6 +42,7 @@ class _StripeCardPageState extends State<StripeCardPage> {
           itemId: paymentData.orderID,
           paymentMethod: OrderPaymentController.selectedOperator.value,
           paymentCredentials: '',
+          promoCode: paymentData.promoCode,
         ),
       );
 

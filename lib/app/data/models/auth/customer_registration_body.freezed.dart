@@ -30,6 +30,8 @@ mixin _$CustomerRegistrationBody {
   String? get token => throw _privateConstructorUsedError;
   String? get provider => throw _privateConstructorUsedError;
   String? get birthDate => throw _privateConstructorUsedError;
+  @JsonKey(includeIfNull: false)
+  String? get referralCode => throw _privateConstructorUsedError;
 
   /// Serializes this CustomerRegistrationBody to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -56,7 +58,8 @@ abstract class $CustomerRegistrationBodyCopyWith<$Res> {
       String? password,
       String? token,
       String? provider,
-      String? birthDate});
+      String? birthDate,
+      @JsonKey(includeIfNull: false) String? referralCode});
 }
 
 /// @nodoc
@@ -84,6 +87,7 @@ class _$CustomerRegistrationBodyCopyWithImpl<$Res,
     Object? token = freezed,
     Object? provider = freezed,
     Object? birthDate = freezed,
+    Object? referralCode = freezed,
   }) {
     return _then(_value.copyWith(
       avatar: freezed == avatar
@@ -122,6 +126,10 @@ class _$CustomerRegistrationBodyCopyWithImpl<$Res,
           ? _value.birthDate
           : birthDate // ignore: cast_nullable_to_non_nullable
               as String?,
+      referralCode: freezed == referralCode
+          ? _value.referralCode
+          : referralCode // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -144,7 +152,8 @@ abstract class _$$CustomerRegistrationBodyImplCopyWith<$Res>
       String? password,
       String? token,
       String? provider,
-      String? birthDate});
+      String? birthDate,
+      @JsonKey(includeIfNull: false) String? referralCode});
 }
 
 /// @nodoc
@@ -171,6 +180,7 @@ class __$$CustomerRegistrationBodyImplCopyWithImpl<$Res>
     Object? token = freezed,
     Object? provider = freezed,
     Object? birthDate = freezed,
+    Object? referralCode = freezed,
   }) {
     return _then(_$CustomerRegistrationBodyImpl(
       avatar: freezed == avatar
@@ -209,6 +219,10 @@ class __$$CustomerRegistrationBodyImplCopyWithImpl<$Res>
           ? _value.birthDate
           : birthDate // ignore: cast_nullable_to_non_nullable
               as String?,
+      referralCode: freezed == referralCode
+          ? _value.referralCode
+          : referralCode // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -225,7 +239,8 @@ class _$CustomerRegistrationBodyImpl implements _CustomerRegistrationBody {
       this.password,
       this.token,
       this.provider,
-      this.birthDate});
+      this.birthDate,
+      @JsonKey(includeIfNull: false) this.referralCode});
 
   factory _$CustomerRegistrationBodyImpl.fromJson(Map<String, dynamic> json) =>
       _$$CustomerRegistrationBodyImplFromJson(json);
@@ -248,10 +263,13 @@ class _$CustomerRegistrationBodyImpl implements _CustomerRegistrationBody {
   final String? provider;
   @override
   final String? birthDate;
+  @override
+  @JsonKey(includeIfNull: false)
+  final String? referralCode;
 
   @override
   String toString() {
-    return 'CustomerRegistrationBody(avatar: $avatar, firstName: $firstName, lastName: $lastName, email: $email, phoneNumber: $phoneNumber, password: $password, token: $token, provider: $provider, birthDate: $birthDate)';
+    return 'CustomerRegistrationBody(avatar: $avatar, firstName: $firstName, lastName: $lastName, email: $email, phoneNumber: $phoneNumber, password: $password, token: $token, provider: $provider, birthDate: $birthDate, referralCode: $referralCode)';
   }
 
   @override
@@ -273,13 +291,15 @@ class _$CustomerRegistrationBodyImpl implements _CustomerRegistrationBody {
             (identical(other.provider, provider) ||
                 other.provider == provider) &&
             (identical(other.birthDate, birthDate) ||
-                other.birthDate == birthDate));
+                other.birthDate == birthDate) &&
+            (identical(other.referralCode, referralCode) ||
+                other.referralCode == referralCode));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, avatar, firstName, lastName,
-      email, phoneNumber, password, token, provider, birthDate);
+      email, phoneNumber, password, token, provider, birthDate, referralCode);
 
   /// Create a copy of CustomerRegistrationBody
   /// with the given fields replaced by the non-null parameter values.
@@ -300,15 +320,17 @@ class _$CustomerRegistrationBodyImpl implements _CustomerRegistrationBody {
 
 abstract class _CustomerRegistrationBody implements CustomerRegistrationBody {
   factory _CustomerRegistrationBody(
-      {final String? avatar,
-      final String? firstName,
-      final String? lastName,
-      final String? email,
-      final String? phoneNumber,
-      final String? password,
-      final String? token,
-      final String? provider,
-      final String? birthDate}) = _$CustomerRegistrationBodyImpl;
+          {final String? avatar,
+          final String? firstName,
+          final String? lastName,
+          final String? email,
+          final String? phoneNumber,
+          final String? password,
+          final String? token,
+          final String? provider,
+          final String? birthDate,
+          @JsonKey(includeIfNull: false) final String? referralCode}) =
+      _$CustomerRegistrationBodyImpl;
 
   factory _CustomerRegistrationBody.fromJson(Map<String, dynamic> json) =
       _$CustomerRegistrationBodyImpl.fromJson;
@@ -331,6 +353,9 @@ abstract class _CustomerRegistrationBody implements CustomerRegistrationBody {
   String? get provider;
   @override
   String? get birthDate;
+  @override
+  @JsonKey(includeIfNull: false)
+  String? get referralCode;
 
   /// Create a copy of CustomerRegistrationBody
   /// with the given fields replaced by the non-null parameter values.
