@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:immoplus/app/constants/constantes.dart';
 import 'package:immoplus/app/core/network/utils/session_manager.dart';
 import 'package:immoplus/app/features/account/account_page.dart';
-import 'package:immoplus/app/features/my_choice/my_choice_page.dart';
+import 'package:immoplus/app/features/imatch_v2/pages/imatch_deck_page.dart';
+// TODO: Ancien Imatch remplacé par ImatchDeckPage (Imatch V2)
+// import 'package:immoplus/app/features/my_choice/my_choice_page.dart';
 import 'package:immoplus/app/logic/bloc/navigation_cubit.dart';
 import 'package:injectable/injectable.dart';
 
@@ -15,9 +17,9 @@ class NavigationHandler {
   switchPage({required int id, required BuildContext context}) {
     context.read<NavigationCubit>().switchPage(
           id == 0
-              ? PageState.home
+              ? PageState.forMe
               : id == 1
-                  ? PageState.forMe
+                  ? PageState.home
                   : id == 2
                       ? PageState.vivre
                       : id == 3
@@ -27,10 +29,10 @@ class NavigationHandler {
 
     switch (id) {
       case 0:
-        context.go('/homePage');
+        context.go(ImatchDeckPage.routePath);
         break;
       case 1:
-        context.goNamed(MyChoicePage.name);
+        context.go('/homePage');
         break;
       case 2:
         context.go('/vivre');

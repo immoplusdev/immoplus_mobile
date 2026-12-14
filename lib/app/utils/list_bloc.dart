@@ -7,6 +7,7 @@ import 'package:immoplus/app/features/filter/logic/filter_cubit.dart';
 import 'package:immoplus/app/features/for_you/logic/for_you_cubit.dart';
 import 'package:immoplus/app/features/furniture_detail/cubit/furniture_cubit.dart';
 import 'package:immoplus/app/features/home_page/logic/home_cubit.dart';
+import 'package:immoplus/app/features/imatch_v2/logic/imatch_cubit.dart';
 import 'package:immoplus/app/features/map_view/logics/map_viwer.cubit.dart';
 import 'package:immoplus/app/features/notification/cubit/notification_cubit.dart';
 import 'package:immoplus/app/features/payment_module/bloc/payment_cubit.dart';
@@ -81,6 +82,9 @@ class AppBlocs {
     ),
     BlocProvider<ForYouCubit>(
       create: (context) => getIt<ForYouCubit>(),
+    ),
+    BlocProvider<ImatchCubit>(
+      create: (context) => ImatchCubit(),
     ),
   ];
 }

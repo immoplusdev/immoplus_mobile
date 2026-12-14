@@ -64,9 +64,9 @@ class _HomePageWrapperState extends State<HomePageWrapper>
 
   int _indexForState(PageState state) {
     switch (state) {
-      case PageState.home:
-        return 0;
       case PageState.forMe:
+        return 0;
+      case PageState.home:
         return 1;
       case PageState.vivre:
         return 2;
@@ -77,11 +77,11 @@ class _HomePageWrapperState extends State<HomePageWrapper>
       case PageState.explore:
       case PageState.history:
       case PageState.map:
-        return 0;
+        return 1;
     }
   }
 
-  static const int _imatchTabIndex = 1;
+  static const int _imatchTabIndex = 0;
   static const int _vivreTabIndex = 2;
 
   /// Reels (« vivre ») et Imatch : mesure chaque tap, même sur l'onglet actif.
@@ -181,21 +181,20 @@ class _HomePageWrapperState extends State<HomePageWrapper>
       return;
     }
 
-    // Si on clique sur "Imatch" (index 1), on vérifie si l'utilisateur est connecté
-    if (index == 1 && sessionManager.currentUser == null) {
-      context.pushNamed(
-        AuthenticationPage.name,
-        extra: (
-          callback: () {
-            _fetchImatchBadge();
-            navigationHandler.switchPage(id: index, context: context);
-          },
-          popUntilRouteName:
-              null, // On ne pop pas, on veut juste revenir/continuer
-        ) as AuthRedirectData,
-      );
-      return;
-    }
+    // TODO: Ancien blocage login sur Imatch désactivé pour Imatch V2 (mode invité X-Guest-Token autorisé jusqu'au paiement).
+    // if (index == 1 && sessionManager.currentUser == null) {
+    //   context.pushNamed(
+    //     AuthenticationPage.name,
+    //     extra: (
+    //       callback: () {
+    //         _fetchImatchBadge();
+    //         navigationHandler.switchPage(id: index, context: context);
+    //       },
+    //       popUntilRouteName: null,
+    //     ) as AuthRedirectData,
+    //   );
+    //   return;
+    // }
 
     if (Get.isRegistered<VideoFeedController>()) {
       final feedCtrl = Get.find<VideoFeedController>();
@@ -255,16 +254,16 @@ class _HomePageWrapperState extends State<HomePageWrapper>
                               _onItemTapped(index: index, pageState: state),
                           tint: AppColors.primary,
                           items: [
-                            const AdaptiveBottomNavItem(
-                              label: 'Accueil',
-                              iosIconName: 'immo_home',
-                              iosIconNameSelected: 'immo_home_fill',
-                            ),
                             AdaptiveBottomNavItem(
                               label: 'Imatch',
                               iosIconName: 'immo_heart',
                               iosIconNameSelected: 'immo_heart_fill',
                               badgeValue: imatchBadge,
+                            ),
+                            const AdaptiveBottomNavItem(
+                              label: 'Accueil',
+                              iosIconName: 'immo_home',
+                              iosIconNameSelected: 'immo_home_fill',
                             ),
                             const AdaptiveBottomNavItem(
                               label: 'Reels',
@@ -323,18 +322,18 @@ class _HomePageWrapperState extends State<HomePageWrapper>
                 : AppColors.immoTextSecondary,
             items: [
               _buildNavItem(
-                icon: Iconsax.home,
-                label: "Accueil",
-                isActive: state == PageState.home,
-                immoMode: state == PageState.vivre,
-              ),
-              _buildNavItem(
                 icon: Iconsax.heart,
                 label: "Imatch",
                 isActive: state == PageState.forMe,
                 immoMode: state == PageState.vivre,
                 svgAsset: 'assets/svgs/icons/immomacth.svg',
                 badgeWidget: NavBadge(notifier: Constantes.imatchBadgeCount),
+              ),
+              _buildNavItem(
+                icon: Iconsax.home,
+                label: "Accueil",
+                isActive: state == PageState.home,
+                immoMode: state == PageState.vivre,
               ),
               _buildNavItemVivre(isActive: state == PageState.vivre),
               _buildNavItem(

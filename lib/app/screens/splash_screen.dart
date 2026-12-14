@@ -9,7 +9,7 @@ import 'package:immoplus/app/core/services/notification_service.dart';
 import 'package:immoplus/app/data/models/remote/configs/config_model.dart';
 import 'package:immoplus/app/data/repositories/auth_repository.dart';
 import 'package:immoplus/app/features/authentification/loading_page.dart';
-import 'package:immoplus/app/features/home_page/home_page.dart';
+import 'package:immoplus/app/features/imatch_v2/pages/project_intent_page.dart';
 import 'package:immoplus/app/features/onboarding/onboarding_new_page.dart';
 import 'package:immoplus/app/routes/app_router.dart';
 import 'package:immoplus/main.dart';
@@ -66,13 +66,15 @@ class _SplashScreenState extends State<SplashScreen> {
       return; // ← NE PAS NAVIGUER
     }
 
-    // ✅ Sinon, flow normal
+    // ✅ Sinon, flow normal : toujours afficher ProjectIntentPage avant l'accueil
     if (!hasSeenOnboarding) {
       AppRouter.router.goNamed(OnboardingNewPage.name);
       return;
     }
 
-    AppRouter.router.goNamed(HomePage.name);
+    AppRouter.router.goNamed(ProjectIntentPage.name);
+    // TODO: Ancien démarrage direct sur HomePage remplacé par ProjectIntentPage (Imatch V2)
+    // AppRouter.router.goNamed(HomePage.name);
   }
 
   @override
