@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,8 +10,6 @@ import 'package:immoplus/app/data/models/auth/customer_registration_body.dart';
 import 'package:immoplus/app/data/models/auth/phone_challenge_models.dart';
 import 'package:immoplus/app/data/models/remote/files/file_data_model.dart';
 import 'package:immoplus/app/features/account/widgets/general_condition_page.dart';
-import 'package:immoplus/app/features/referral/data/referral_models.dart';
-import 'package:immoplus/app/features/referral/data/referral_repository.dart';
 import 'package:immoplus/app/features/registration/widgets/cgu_checkbox.dart';
 import 'package:immoplus/app/logic/authentification/registration_cubit.dart';
 import 'package:immoplus/app/logic/authentification/registration_cubit_state.dart';
@@ -78,19 +74,7 @@ class _CustomerRegistrationState extends State<CustomerRegistration> {
   String? _prenomError;
   String? _birthDateError;
 
-  final TextEditingController _referralCodeController = TextEditingController();
-  final ReferralRepository _referralRepository = ReferralRepository();
-  Timer? _referralDebounce;
-  bool _isValidatingReferral = false;
-  ReferralValidationResult? _referralValidation;
-  int _referralRequestId = 0;
-
   static const _fieldBorderColor = Color(0x1C000000);
-  static const _referralValidColor = Color(0xFF16A34A);
-  static const _referralValidBg = Color(0xFFECFDF5);
-  static const _referralInvalidColor = Color(0xFFDC2626);
-  static const _referralInvalidBg = Color(0xFFFEF2F2);
-  static const int _referralSampleAmount = 100000;
 
   @override
   void initState() {
@@ -109,254 +93,12 @@ class _CustomerRegistrationState extends State<CustomerRegistration> {
 
   @override
   void dispose() {
-    _referralDebounce?.cancel();
-    _referralCodeController.dispose();
     _focusNode.dispose();
     _cguNotifier.dispose();
     super.dispose();
   }
 
-  void _onReferralCodeChanged(String raw) {
-    _referralDebounce?.cancel();
-    final trimmed = raw.trim();
-    if (trimmed.isEmpty) {
-      _referralRequestId++;
-      setState(() {
-        _isValidatingReferral = false;
-        _referralValidation = null;
-      });
-      return;
-    }
-
-    if (trimmed.length < 3) {
-      setState(() {
-        _isValidatingReferral = false;
-        _referralValidation = null;
-      });
-      return;
-    }
-
-    setState(() => _isValidatingReferral = true);
-    _referralDebounce = Timer(const Duration(milliseconds: 500), () {
-      _validateReferralCode(trimmed);
-    });
-  }
-
-  Future<void> _validateReferralCode(String code) async {
-    final requestId = ++_referralRequestId;
-    try {
-      final result = await _referralRepository.validateCode(
-        code: code,
-        reservationAmount: _referralSampleAmount,
-      );
-      if (!mounted || requestId != _referralRequestId) return;
-      setState(() {
-        _isValidatingReferral = false;
-        _referralValidation = result;
-      });
-    } catch (_) {
-      if (!mounted || requestId != _referralRequestId) return;
-      setState(() {
-        _isValidatingReferral = false;
-        _referralValidation = ReferralValidationResult.invalid(
-          code: code,
-          reason: 'VALIDATION_ERROR',
-        );
-      });
-    }
-  }
-
-  void _clearReferralCode() {
-    _referralDebounce?.cancel();
-    _referralRequestId++;
-    _referralCodeController.clear();
-    setState(() {
-      _isValidatingReferral = false;
-      _referralValidation = null;
-    });
-  }
-
-  bool get _hasInvalidReferral =>
-      _referralCodeController.text.trim().isNotEmpty &&
-      !_isValidatingReferral &&
-      _referralValidation != null &&
-      !_referralValidation!.valid;
-
-  String? get _validatedReferralCode {
-    if (_referralValidation?.valid != true) return null;
-    final code = _referralValidation?.code?.trim();
-    if (code != null && code.isNotEmpty) return code;
-    final typed = _referralCodeController.text.trim().toUpperCase();
-    return typed.isEmpty ? null : typed;
-  }
-
-  Widget _buildReferralField() {
-    final isValid = _referralValidation?.valid == true;
-    final isInvalid = _hasInvalidReferral;
-
-    final Color borderColor = isValid
-        ? _referralValidColor
-        : isInvalid
-            ? _referralInvalidColor
-            : _fieldBorderColor;
-    final Color fillColor = isValid
-        ? _referralValidBg
-        : isInvalid
-            ? _referralInvalidBg
-            : AppColors.transparent;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Code de parrainage (facultatif)',
-          style: AppTypography.font(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: AppColors.immoTextSecondary,
-          ),
-        ),
-        const Gap(8),
-        TextField(
-          controller: _referralCodeController,
-          textCapitalization: TextCapitalization.characters,
-          onChanged: _onReferralCodeChanged,
-          style: AppTypography.font(
-            fontSize: 15,
-            fontWeight: FontWeight.w500,
-            color: AppColors.black,
-          ),
-          decoration: InputDecoration(
-            hintText: 'AMINA-7K2Q',
-            hintStyle: AppTypography.font(
-              fontSize: 15,
-              color: const Color(0xFFB5B9C4),
-            ),
-            filled: true,
-            fillColor: fillColor,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-            enabledBorder: _fieldBorder(
-              color: borderColor,
-              width: (isValid || isInvalid) ? 1.5 : 1,
-            ),
-            focusedBorder: _fieldBorder(
-              color: isValid
-                  ? _referralValidColor
-                  : isInvalid
-                      ? _referralInvalidColor
-                      : AppColors.immoBrandAccent,
-              width: 1.5,
-            ),
-            suffixIcon: _isValidatingReferral
-                ? const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Color(0xFF213EEB),
-                      ),
-                    ),
-                  )
-                : isValid
-                    ? Padding(
-                        padding: const EdgeInsets.only(right: 16),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.check_rounded,
-                              size: 16,
-                              color: _referralValidColor,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              'Valide',
-                              style: AppTypography.font(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: _referralValidColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    : isInvalid
-                        ? IconButton(
-                            onPressed: _clearReferralCode,
-                            icon: const Icon(
-                              Icons.cancel_outlined,
-                              color: _referralInvalidColor,
-                              size: 20,
-                            ),
-                          )
-                        : null,
-          ),
-        ),
-        if (isValid) ...[
-          const Gap(8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.only(top: 1),
-                child: Icon(
-                  Icons.check_rounded,
-                  size: 15,
-                  color: _referralValidColor,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'Code reconnu : ${_referralValidation!.discountRatePercent > 0 ? _referralValidation!.discountRatePercent : 15} % de réduction sur votre première réservation.',
-                  style: AppTypography.font(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w500,
-                    color: _referralValidColor,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ] else if (isInvalid) ...[
-          const Gap(8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.only(top: 1),
-                child: Icon(
-                  Icons.cancel_outlined,
-                  size: 15,
-                  color: _referralInvalidColor,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'Ce code est invalide ou désactivé. Aucune réduction ne sera appliquée. Vous pouvez le modifier.',
-                  style: AppTypography.font(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w500,
-                    color: _referralInvalidColor,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-
-  Future<void> _submitRegistration({bool ignoreReferralCode = false}) async {
-    if (ignoreReferralCode) {
-      _clearReferralCode();
-    }
-
+  Future<void> _submitRegistration() async {
     if (!_validateFields()) return;
 
     if (!_cguNotifier.value) {
@@ -381,7 +123,6 @@ class _CustomerRegistrationState extends State<CustomerRegistration> {
     }
 
     final formattedBirthDate = DateFormat('yyyy-MM-dd').format(_birthDate!);
-    final referralCode = ignoreReferralCode ? null : _validatedReferralCode;
 
     if (widget.data.challengeId != null && widget.data.otp != null) {
       if (!mounted) return;
@@ -393,7 +134,6 @@ class _CustomerRegistrationState extends State<CustomerRegistration> {
               lastName: _formController.lastName!.text.trim(),
               birthDate: formattedBirthDate,
               proKind: null,
-              referralCode: referralCode,
             ),
           );
       return;
@@ -413,7 +153,6 @@ class _CustomerRegistrationState extends State<CustomerRegistration> {
       password: password.isEmpty ? null : password,
       provider: widget.data.provider,
       birthDate: formattedBirthDate,
-      referralCode: referralCode,
     );
 
     if (!mounted) return;
@@ -675,7 +414,6 @@ class _CustomerRegistrationState extends State<CustomerRegistration> {
                     const Gap(10),
                     _buildBirthDateField(),
                     const Gap(14),
-                    _buildReferralField(),
                     if (_hasFieldError) ...[
                       const Gap(8),
                       Padding(
@@ -785,28 +523,10 @@ class _CustomerRegistrationState extends State<CustomerRegistration> {
                         children: [
                           CustomLoadingButtom(
                             isLoading: isLoading,
-                            onClick: isLoading
-                                ? null
-                                : () => _submitRegistration(),
+                            onClick:
+                                isLoading ? null : () => _submitRegistration(),
                             text: "créer mon compte",
                           ),
-                          if (_hasInvalidReferral) ...[
-                            const Gap(8),
-                            TextButton(
-                              onPressed: isLoading
-                                  ? null
-                                  : () => _submitRegistration(
-                                      ignoreReferralCode: true),
-                              child: Text(
-                                'Continuer sans code',
-                                style: AppTypography.font(
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            ),
-                          ],
                         ],
                       );
                     },

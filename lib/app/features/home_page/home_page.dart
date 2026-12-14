@@ -23,6 +23,7 @@ import 'package:immoplus/app/data/enums/home_tab.dart';
 import 'package:immoplus/app/data/enums/ad_placement.dart';
 import 'package:immoplus/app/features/for_you/for_you_view.dart';
 import 'package:immoplus/app/features/for_you/logic/for_you_cubit.dart';
+import 'package:immoplus/app/features/referral/widgets/referral_invitation_prompt.dart';
 import 'package:immoplus/app/logic/ads/ads_cubit.dart';
 import 'package:immoplus/app/widgets/ads/ad_widget.dart';
 import 'components/home_search_appbar.dart';
@@ -54,6 +55,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void initState() {
+    final homeOpenedAt = DateTime.now();
     context.read<NavigationCubit>().switchPage(PageState.home);
     () {
       HistoryPageState.refrechAll();
@@ -74,7 +76,17 @@ class _HomePageState extends State<HomePage> {
           context: context,
           moment: NotificationPromptMoment.home,
           delay: const Duration(seconds: 3),
-        ));
+        ).then((_) {
+          if (!mounted) return;
+          final elapsed = DateTime.now().difference(homeOpenedAt);
+          final referralDelay = elapsed < const Duration(seconds: 5)
+              ? const Duration(seconds: 5) - elapsed
+              : Duration.zero;
+          unawaited(ReferralInvitationPrompt.showIfEligible(
+            context: context,
+            delay: referralDelay,
+          ));
+        }));
       }
     });
     super.initState();

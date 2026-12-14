@@ -40,6 +40,7 @@ class _ReferralPromoCodeSectionState extends State<ReferralPromoCodeSection> {
 
   bool _isLoading = false;
   ReferralValidationResult? _result;
+  bool _isExpanded = false;
 
   @override
   void initState() {
@@ -47,6 +48,7 @@ class _ReferralPromoCodeSectionState extends State<ReferralPromoCodeSection> {
     final initial = widget.initialCode?.trim();
     if (initial != null && initial.isNotEmpty) {
       _controller.text = initial;
+      _isExpanded = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _applyCode();
       });
@@ -138,22 +140,56 @@ class _ReferralPromoCodeSectionState extends State<ReferralPromoCodeSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Code promo',
-              style: AppTypography.font(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: _kTitleColor,
-              ),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setState(() => _isExpanded = !_isExpanded),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 140),
+                  width: 20,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    color: _isExpanded ? AppColors.primary : Colors.transparent,
+                    borderRadius: BorderRadius.circular(5),
+                    border: Border.all(
+                      color:
+                          AppColors.primary.withOpacity(_isExpanded ? 1 : 0.4),
+                      width: 1.6,
+                    ),
+                  ),
+                  child: _isExpanded
+                      ? const Icon(
+                          Icons.check_rounded,
+                          size: 15,
+                          color: AppColors.white,
+                        )
+                      : null,
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  "J'ai un code promo",
+                  style: AppTypography.font(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.immoTextSecondary,
+                  ),
+                ),
+              ],
             ),
-            if (isApplied || isInvalid || hasText)
-              GestureDetector(
+          ),
+        ),
+        if (_isExpanded) ...[
+          const SizedBox(height: 8),
+          if (isApplied || isInvalid || hasText)
+            Align(
+              alignment: Alignment.centerRight,
+              child: GestureDetector(
                 onTap: _removeCode,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  padding: const EdgeInsets.only(bottom: 6),
                   child: Text(
                     'Retirer le code',
                     style: AppTypography.font(
@@ -164,174 +200,173 @@ class _ReferralPromoCodeSectionState extends State<ReferralPromoCodeSection> {
                   ),
                 ),
               ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Container(
-          height: 52,
-          decoration: BoxDecoration(
-            color: fillColor,
-            borderRadius: BorderRadius.circular(26),
-            border: Border.all(
-              color: borderColor,
-              width: (isApplied || isInvalid) ? 1.5 : 1,
             ),
-          ),
-          padding: const EdgeInsets.only(left: 18, right: 6),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _controller,
-                  readOnly: isApplied,
-                  textCapitalization: TextCapitalization.characters,
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) {
-                    if (!isApplied) _applyCode();
-                  },
-                  onChanged: (_) {
-                    if (_result != null) {
-                      setState(() => _result = null);
-                      widget.onValidationChanged(null);
-                    } else {
-                      setState(() {});
-                    }
-                  },
-                  style: AppTypography.font(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: _kTitleColor,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'AMINA-7K2Q',
-                    hintStyle: AppTypography.font(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w400,
-                      color: const Color(0xFFB5B9C4),
+          Container(
+            height: 52,
+            decoration: BoxDecoration(
+              color: fillColor,
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(
+                color: borderColor,
+                width: (isApplied || isInvalid) ? 1.5 : 1,
+              ),
+            ),
+            padding: const EdgeInsets.only(left: 18, right: 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _controller,
+                    readOnly: isApplied,
+                    textCapitalization: TextCapitalization.characters,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) {
+                      if (!isApplied) _applyCode();
+                    },
+                    onChanged: (_) {
+                      if (_result != null) {
+                        setState(() => _result = null);
+                        widget.onValidationChanged(null);
+                      } else {
+                        setState(() {});
+                      }
+                    },
+                    style: AppTypography.font(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: _kTitleColor,
                     ),
-                    filled: false,
-                    fillColor: Colors.transparent,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    focusedErrorBorder: InputBorder.none,
-                    isCollapsed: true,
+                    decoration: InputDecoration(
+                      hintText: 'AMINA-7K2Q',
+                      hintStyle: AppTypography.font(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w400,
+                        color: const Color(0xFFB5B9C4),
+                      ),
+                      filled: false,
+                      fillColor: Colors.transparent,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                      isCollapsed: true,
+                    ),
                   ),
                 ),
-              ),
-              if (isApplied)
-                Padding(
-                  padding: const EdgeInsets.only(right: 12),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.check_rounded,
-                        size: 16,
-                        color: _kValidColor,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Appliqué',
-                        style: AppTypography.font(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                if (isApplied)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.check_rounded,
+                          size: 16,
                           color: _kValidColor,
                         ),
-                      ),
-                    ],
-                  ),
-                )
-              else if (hasText || isInvalid)
-                SizedBox(
-                  height: 38,
-                  child: ElevatedButton(
-                    onPressed: _isLoading ? null : _applyCode,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _kBrandBlue,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      shape: const StadiumBorder(),
-                    ),
-                    child: _isLoading
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : Text(
-                            'Appliquer',
-                            style: AppTypography.font(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Appliqué',
+                          style: AppTypography.font(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: _kValidColor,
                           ),
+                        ),
+                      ],
+                    ),
+                  )
+                else if (hasText || isInvalid)
+                  SizedBox(
+                    height: 38,
+                    child: ElevatedButton(
+                      onPressed: _isLoading ? null : _applyCode,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _kBrandBlue,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        shape: const StadiumBorder(),
+                      ),
+                      child: _isLoading
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text(
+                              'Appliquer',
+                              style: AppTypography.font(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-        ),
-        if (isApplied && _result != null) ...[
-          const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.only(top: 1),
-                child: Icon(
-                  Icons.check_rounded,
-                  size: 15,
-                  color: _kValidColor,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'Code parrainage : ${_result!.discountRatePercent > 0 ? _result!.discountRatePercent : 15} % de réduction sur ta réservation.',
-                  style: AppTypography.font(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w500,
+          if (isApplied && _result != null) ...[
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 1),
+                  child: Icon(
+                    Icons.check_rounded,
+                    size: 15,
                     color: _kValidColor,
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          _buildPriceBreakdown(_result!),
-        ] else if (isInvalid) ...[
-          const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.only(top: 1),
-                child: Icon(
-                  Icons.cancel_outlined,
-                  size: 15,
-                  color: _kInvalidColor,
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Code parrainage : ${_result!.discountRatePercent > 0 ? _result!.discountRatePercent : 15} % de réduction sur ta réservation.',
+                    style: AppTypography.font(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                      color: _kValidColor,
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  "Ce code est invalide, désactivé ou personnel. Aucune réduction n'est appliquée.",
-                  style: AppTypography.font(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w500,
+              ],
+            ),
+            const SizedBox(height: 14),
+            _buildPriceBreakdown(_result!),
+          ] else if (isInvalid) ...[
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 1),
+                  child: Icon(
+                    Icons.cancel_outlined,
+                    size: 15,
                     color: _kInvalidColor,
                   ),
                 ),
-              ),
-            ],
-          ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    "Ce code est invalide, désactivé ou personnel. Aucune réduction n'est appliquée.",
+                    style: AppTypography.font(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                      color: _kInvalidColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ],
     );
@@ -345,7 +380,8 @@ class _ReferralPromoCodeSectionState extends State<ReferralPromoCodeSection> {
     final after = result.amountAfterDiscount > 0
         ? result.amountAfterDiscount
         : (before - discount).clamp(0, before);
-    final rate = result.discountRatePercent > 0 ? result.discountRatePercent : 15;
+    final rate =
+        result.discountRatePercent > 0 ? result.discountRatePercent : 15;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
