@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
@@ -171,6 +173,7 @@ class _ImatchSwipeDeckState extends State<ImatchSwipeDeck>
                       child: ImatchResidenceCard(
                         key: ValueKey('bg2_${widget.thirdCard!.listingId}'),
                         card: widget.thirdCard!,
+                        autoPlay: false,
                         onToggleSave: () {},
                       ),
                     ),
@@ -195,6 +198,7 @@ class _ImatchSwipeDeckState extends State<ImatchSwipeDeck>
                       child: ImatchResidenceCard(
                         key: ValueKey('bg_${widget.nextCard!.listingId}'),
                         card: widget.nextCard!,
+                        autoPlay: false,
                         onToggleSave: () {},
                       ),
                     ),
@@ -210,7 +214,8 @@ class _ImatchSwipeDeckState extends State<ImatchSwipeDeck>
             onPanUpdate: (details) {
               if (_isAnimatingOut) return;
               setState(() {
-                _dragOffset += Offset(details.delta.dx, details.delta.dy * 0.25);
+                _dragOffset +=
+                    Offset(details.delta.dx, details.delta.dy * 0.25);
               });
             },
             onPanEnd: (details) {
@@ -332,11 +337,15 @@ class _SwipeDecisionStamp extends StatelessWidget {
 /// fidèle à la maquette Figma.
 class ImatchResidenceCard extends StatefulWidget {
   final ImatchCardModel card;
+  // Nullable to keep hot reload safe for widget instances created before this
+  // field existed; null retains the default active-card behavior.
+  final bool? autoPlay;
   final VoidCallback onToggleSave;
 
   const ImatchResidenceCard({
     super.key,
     required this.card,
+    this.autoPlay,
     required this.onToggleSave,
   });
 
@@ -346,17 +355,95 @@ class ImatchResidenceCard extends StatefulWidget {
 
 class _ImatchResidenceCardState extends State<ImatchResidenceCard> {
   int _photoIndex = 0;
+  Timer? _photoTimer;
+  bool _hasStartedPreloading = false;
+  bool _storyImagesReady = false;
+  int _preloadGeneration = 0;
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_hasStartedPreloading) {
+      _hasStartedPreloading = true;
+      _preloadStoryImages();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant ImatchResidenceCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.card.listingId != widget.card.listingId) {
+      _photoIndex = 0;
+    }
+    if (oldWidget.autoPlay != widget.autoPlay ||
+        oldWidget.card.listingId != widget.card.listingId ||
+        oldWidget.card.imageUrls.length != widget.card.imageUrls.length) {
+      _photoTimer?.cancel();
+      _storyImagesReady = false;
+      _preloadGeneration++;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _preloadStoryImages();
+      });
+    }
+  }
+
+  Future<void> _preloadStoryImages() async {
+    _photoTimer?.cancel();
+    final images = widget.card.imageUrls;
+    if (widget.autoPlay == false || images.length < 2) return;
+
+    final generation = ++_preloadGeneration;
+    final listingId = widget.card.listingId;
+    try {
+      await Future.wait(
+        images.map(
+          (url) => precacheImage(CachedNetworkImageProvider(url), context),
+        ),
+      );
+    } catch (_) {
+      // Keep the first photo visible if an image cannot be prepared.
+      return;
+    }
+
+    if (!mounted ||
+        generation != _preloadGeneration ||
+        listingId != widget.card.listingId) {
+      return;
+    }
+    _storyImagesReady = true;
+    _startPhotoTimer();
+  }
+
+  void _startPhotoTimer() {
+    if (!_storyImagesReady || widget.autoPlay == false) return;
+    _photoTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!mounted) return;
+      setState(() {
+        _photoIndex = (_photoIndex + 1) % widget.card.imageUrls.length;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _preloadGeneration++;
+    _photoTimer?.cancel();
+    super.dispose();
+  }
 
   void _onTapPhotoArea(TapUpDetails details, double cardWidth) {
     final total = widget.card.imageUrls.length;
     if (total <= 1) return;
     final dx = details.localPosition.dx;
     setState(() {
-      if (dx < cardWidth * 0.35) {
-        _photoIndex = (_photoIndex - 1).clamp(0, total - 1);
-      } else {
-        _photoIndex = (_photoIndex + 1) % total;
-      }
+      _photoIndex = dx < cardWidth * 0.35
+          ? (_photoIndex - 1 + total) % total
+          : (_photoIndex + 1) % total;
     });
   }
 
@@ -364,7 +451,8 @@ class _ImatchResidenceCardState extends State<ImatchResidenceCard> {
   Widget build(BuildContext context) {
     final card = widget.card;
     final images = card.imageUrls;
-    final safeIndex = images.isEmpty ? 0 : _photoIndex.clamp(0, images.length - 1);
+    final safeIndex =
+        images.isEmpty ? 0 : _photoIndex.clamp(0, images.length - 1);
     final currentImage = images.isNotEmpty ? images[safeIndex] : null;
     final tags = card.highlightTags;
 
@@ -455,10 +543,10 @@ class _ImatchResidenceCardState extends State<ImatchResidenceCard> {
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
+                            horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
                           color: AppColors.white,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(999),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.12),
@@ -474,7 +562,7 @@ class _ImatchResidenceCardState extends State<ImatchResidenceCard> {
                             Text(
                               card.availability.label,
                               style: AppTypography.font(
-                                fontSize: 12,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.black,
                               ),
@@ -483,7 +571,7 @@ class _ImatchResidenceCardState extends State<ImatchResidenceCard> {
                             Text(
                               card.availability.confirmedAgoLabel,
                               style: AppTypography.font(
-                                fontSize: 10,
+                                fontSize: 9,
                                 color: const Color(0xFF7B8190),
                               ),
                             ),
@@ -527,7 +615,7 @@ class _ImatchResidenceCardState extends State<ImatchResidenceCard> {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.font(
-                            fontSize: 27,
+                            fontSize: 17,
                             fontWeight: FontWeight.w700,
                             color: AppColors.white,
                             height: 1.12,
@@ -540,21 +628,21 @@ class _ImatchResidenceCardState extends State<ImatchResidenceCard> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.font(
-                              fontSize: 14,
+                              fontSize: 11,
                               color: AppColors.white.withValues(alpha: 0.88),
                             ),
                           ),
                         ],
                         if (tags.isNotEmpty) ...[
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 8),
                           Wrap(
-                            spacing: 8,
-                            runSpacing: 6,
+                            spacing: 6,
+                            runSpacing: 4,
                             children: tags
                                 .map(
                                   (tag) => Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 12, vertical: 6),
+                                        horizontal: 9, vertical: 4),
                                     decoration: BoxDecoration(
                                       color: AppColors.white
                                           .withValues(alpha: 0.72),
@@ -563,7 +651,7 @@ class _ImatchResidenceCardState extends State<ImatchResidenceCard> {
                                     child: Text(
                                       tag,
                                       style: AppTypography.font(
-                                        fontSize: 12,
+                                        fontSize: 10,
                                         fontWeight: FontWeight.w500,
                                         color: const Color(0xFF1A1D24),
                                       ),

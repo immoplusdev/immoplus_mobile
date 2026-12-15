@@ -261,7 +261,7 @@ class _HomePageWrapperState extends State<HomePageWrapper>
                               badgeValue: imatchBadge,
                             ),
                             const AdaptiveBottomNavItem(
-                              label: 'Accueil',
+                              label: 'For You',
                               iosIconName: 'immo_home',
                               iosIconNameSelected: 'immo_home_fill',
                             ),
@@ -331,7 +331,7 @@ class _HomePageWrapperState extends State<HomePageWrapper>
               ),
               _buildNavItem(
                 icon: Iconsax.home,
-                label: "Accueil",
+                label: "For You",
                 isActive: state == PageState.home,
                 immoMode: state == PageState.vivre,
               ),

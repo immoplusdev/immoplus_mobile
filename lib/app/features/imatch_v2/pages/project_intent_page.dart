@@ -195,8 +195,7 @@ class _ProjectIntentPageState extends State<ProjectIntentPage>
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final cardWidth =
-                math.min((constraints.maxWidth - 92) / 2, 146.0);
+            final cardWidth = math.min((constraints.maxWidth - 108) / 2, 136.0);
             return SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
               child: ConstrainedBox(

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:immoplus/app/data/constants/home_location_items.dart';
@@ -280,11 +281,10 @@ class _ImatchLocationSheetState extends State<ImatchLocationSheet> {
         final formatted = details.result?.formattedAddress ?? '';
         final fallbackDesc = prediction.description ?? '';
         final address = formatted.isNotEmpty ? formatted : fallbackDesc;
-        final cityName = mainText.isNotEmpty
-            ? mainText
-            : address.split(',').first.trim();
+        final cityName =
+            mainText.isNotEmpty ? mainText : address.split(',').first.trim();
         final resolvedCommuneId = _resolveCommuneId(address, cityName);
-        Navigator.of(context).pop(
+        Navigator.of(context, rootNavigator: true).pop(
           ImatchLocationSelection(
             communeId: resolvedCommuneId,
             address: address,
@@ -295,8 +295,25 @@ class _ImatchLocationSheetState extends State<ImatchLocationSheet> {
         );
         return;
       }
-    } catch (_) {
-      // Fallback silencieux
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Les coordonnées de ce lieu sont indisponibles.'),
+        ),
+      );
+    } catch (error, stackTrace) {
+      debugPrint('Échec de récupération des détails Places : $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              error is PlacesApiException
+                  ? error.message
+                  : 'Impossible de récupérer ce lieu. Réessayez.',
+            ),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isFetchingDetails = false);
     }
@@ -316,173 +333,173 @@ class _ImatchLocationSheetState extends State<ImatchLocationSheet> {
             top: 14,
             bottom: MediaQuery.of(context).viewInsets.bottom + 16,
           ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(2),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Où cherchez-vous ?',
-              style: AppTypography.font(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: AppColors.black,
-              ),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: _controller,
-              autofocus: true,
-              onChanged: _onQueryChanged,
-              decoration: InputDecoration(
-                hintText: 'Commune, quartier ou ville (ex: Cocody)',
-                prefixIcon: const Icon(Iconsax.search_normal, size: 20),
-                suffixIcon: _controller.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.close, size: 18),
-                        onPressed: () {
-                          _controller.clear();
-                          _onQueryChanged('');
-                        },
-                      )
-                    : null,
-                filled: true,
-                fillColor: const Color(0xFFF5F6FA),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
+              const SizedBox(height: 16),
+              Text(
+                'Où cherchez-vous ?',
+                style: AppTypography.font(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.black,
                 ),
               ),
-            ),
-            if (_isSearching || _isFetchingDetails) ...[
-              const SizedBox(height: 10),
-              const LinearProgressIndicator(minHeight: 2),
-            ],
-            const SizedBox(height: 14),
-            Expanded(
-              child: _predictions.isNotEmpty
-                  ? ListView.separated(
-                      itemCount: _predictions.length,
-                      separatorBuilder: (_, __) => Divider(
-                        height: 1,
-                        color: Colors.grey.shade200,
-                      ),
-                      itemBuilder: (context, index) {
-                        final item = _predictions[index];
-                        final mainText =
-                            item.structuredFormatting?.mainText ??
-                                item.description ??
-                                '';
-                        final secondaryText =
-                            item.structuredFormatting?.secondaryText ?? '';
-                        return ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEEF1FF),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Icon(
-                              Iconsax.location,
-                              size: 18,
-                              color: AppColors.immoBrandPrimary,
-                            ),
-                          ),
-                          title: Text(
-                            mainText,
-                            style: AppTypography.font(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          subtitle: secondaryText.isNotEmpty
-                              ? Text(
-                                  secondaryText,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.font(
-                                    fontSize: 13,
-                                    color: Colors.grey.shade600,
-                                  ),
-                                )
-                              : null,
-                          onTap: () => _selectPrediction(item),
-                        );
-                      },
-                    )
-                  : ListView(
-                      children: [
-                        Text(
-                          'Zones populaires',
-                          style: AppTypography.font(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.grey.shade600,
-                          ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _controller,
+                autofocus: true,
+                onChanged: _onQueryChanged,
+                decoration: InputDecoration(
+                  hintText: 'Commune, quartier ou ville (ex: Cocody)',
+                  prefixIcon: const Icon(Iconsax.search_normal, size: 20),
+                  suffixIcon: _controller.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.close, size: 18),
+                          onPressed: () {
+                            _controller.clear();
+                            _onQueryChanged('');
+                          },
+                        )
+                      : null,
+                  filled: true,
+                  fillColor: const Color(0xFFF5F6FA),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              if (_isSearching || _isFetchingDetails) ...[
+                const SizedBox(height: 10),
+                const LinearProgressIndicator(minHeight: 2),
+              ],
+              const SizedBox(height: 14),
+              Expanded(
+                child: _predictions.isNotEmpty
+                    ? ListView.separated(
+                        itemCount: _predictions.length,
+                        separatorBuilder: (_, __) => Divider(
+                          height: 1,
+                          color: Colors.grey.shade200,
                         ),
-                        const SizedBox(height: 8),
-                        ..._kAbidjanPresets.map(
-                          (zone) => ListTile(
+                        itemBuilder: (context, index) {
+                          final item = _predictions[index];
+                          final mainText =
+                              item.structuredFormatting?.mainText ??
+                                  item.description ??
+                                  '';
+                          final secondaryText =
+                              item.structuredFormatting?.secondaryText ?? '';
+                          return ListTile(
                             contentPadding: EdgeInsets.zero,
                             leading: Container(
                               width: 38,
                               height: 38,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF5F6FA),
+                                color: const Color(0xFFEEF1FF),
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Iconsax.location,
                                 size: 18,
-                                color: AppColors.black,
+                                color: AppColors.immoBrandPrimary,
                               ),
                             ),
                             title: Text(
-                              zone.cityName,
+                              mainText,
                               style: AppTypography.font(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            subtitle: Text(
-                              zone.address,
-                              style: AppTypography.font(
-                                fontSize: 12,
-                                color: Colors.grey.shade600,
-                              ),
+                            subtitle: secondaryText.isNotEmpty
+                                ? Text(
+                                    secondaryText,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.font(
+                                      fontSize: 13,
+                                      color: Colors.grey.shade600,
+                                    ),
+                                  )
+                                : null,
+                            onTap: () => _selectPrediction(item),
+                          );
+                        },
+                      )
+                    : ListView(
+                        children: [
+                          Text(
+                            'Zones populaires',
+                            style: AppTypography.font(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.grey.shade600,
                             ),
-                            onTap: () {
-                              Navigator.of(context).pop(
-                                ImatchLocationSelection(
-                                  communeId: zone.communeId,
-                                  address: zone.address,
-                                  cityName: zone.cityName,
-                                  latitude: zone.lat,
-                                  longitude: zone.lng,
-                                ),
-                              );
-                            },
                           ),
-                        ),
-                      ],
-                    ),
-            ),
-          ],
+                          const SizedBox(height: 8),
+                          ..._kAbidjanPresets.map(
+                            (zone) => ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: Container(
+                                width: 38,
+                                height: 38,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF5F6FA),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Icon(
+                                  Iconsax.location,
+                                  size: 18,
+                                  color: AppColors.black,
+                                ),
+                              ),
+                              title: Text(
+                                zone.cityName,
+                                style: AppTypography.font(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              subtitle: Text(
+                                zone.address,
+                                style: AppTypography.font(
+                                  fontSize: 12,
+                                  color: Colors.grey.shade600,
+                                ),
+                              ),
+                              onTap: () {
+                                Navigator.of(context).pop(
+                                  ImatchLocationSelection(
+                                    communeId: zone.communeId,
+                                    address: zone.address,
+                                    cityName: zone.cityName,
+                                    latitude: zone.lat,
+                                    longitude: zone.lng,
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+            ],
+          ),
         ),
-      ),
       ),
     );
   }

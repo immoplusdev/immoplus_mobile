@@ -51,7 +51,8 @@ class _ImatchDeckPageState extends State<ImatchDeckPage> {
     });
   }
 
-  Future<void> _editChip(JourneyFieldConfig field, ImatchCriteria current) async {
+  Future<void> _editChip(
+      JourneyFieldConfig field, ImatchCriteria current) async {
     final updated = await ImatchDynamicFieldHelper.openFieldSheet(
       context: context,
       field: field,
@@ -87,18 +88,8 @@ class _ImatchDeckPageState extends State<ImatchDeckPage> {
     try {
       final cubit = context.read<ImatchCubit>();
 
-      // 1. S'il reste du stock confirmé → proposer le deck suivant (CONTINUE)
+      // Le deck suivant est maintenant proposé dans une carte swipable.
       if (state.hasMoreConfirmedStock || state.remainingConfirmedCount > 0) {
-        final loadNext = await ImatchNextDeckDialog.show(
-          context,
-          remainingCount: state.remainingConfirmedCount,
-        );
-        if (!mounted) return;
-        if (loadNext == true) {
-          await cubit.loadNextWave(source: 'CONTINUE');
-        } else if (loadNext == false) {
-          context.pushNamed(ImatchCriteriaPage.name);
-        }
         return;
       }
 
@@ -309,12 +300,49 @@ class _ImatchDeckPageState extends State<ImatchDeckPage> {
         subtitle: state.errorMessage ??
             'Impossible de charger les résidences pour le moment.',
         buttonLabel: 'Réessayer',
-        onTap: () => context.read<ImatchCubit>().submitCriteriaAndLoadInitialWave(),
+        onTap: () =>
+            context.read<ImatchCubit>().submitCriteriaAndLoadInitialWave(),
       );
     }
 
     final currentCard = state.currentCard;
     if (currentCard == null) {
+      if (state.hasMoreConfirmedStock || state.remainingConfirmedCount > 0) {
+        return Column(
+          children: [
+            const SizedBox(height: 28),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+                child: Center(
+                  child: AspectRatio(
+                    aspectRatio: 0.94,
+                    child: _NextDeckPromptCard(
+                      remainingCount: state.remainingConfirmedCount,
+                      onContinue: () => context
+                          .read<ImatchCubit>()
+                          .loadNextWave(source: 'CONTINUE'),
+                      onEditCriteria: () =>
+                          context.pushNamed(ImatchCriteriaPage.name),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Glissez à droite pour continuer, à gauche pour modifier',
+              textAlign: TextAlign.center,
+              style: AppTypography.font(
+                fontSize: 12,
+                color: const Color(0xFF9AA0AE),
+              ),
+            ),
+            const SizedBox(height: 6),
+          ],
+        );
+      }
+
       return _EmptyPromptView(
         icon: Iconsax.house,
         title: state.hasMoreConfirmedStock
@@ -346,10 +374,10 @@ class _ImatchDeckPageState extends State<ImatchDeckPage> {
 
     return Column(
       children: [
-        const SizedBox(height: 8),
+        const SizedBox(height: 28),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
             child: ImatchSwipeDeck(
               currentCard: currentCard,
               nextCard: state.nextCard,
@@ -363,7 +391,7 @@ class _ImatchDeckPageState extends State<ImatchDeckPage> {
             ),
           ),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 26),
         // Boutons d'action : ✕, ♡ (rose), ⓘ
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -416,6 +444,276 @@ class _ImatchDeckPageState extends State<ImatchDeckPage> {
         ),
         const SizedBox(height: 6),
       ],
+    );
+  }
+}
+
+class _NextDeckPromptCard extends StatefulWidget {
+  final int remainingCount;
+  final VoidCallback onContinue;
+  final VoidCallback onEditCriteria;
+
+  const _NextDeckPromptCard({
+    required this.remainingCount,
+    required this.onContinue,
+    required this.onEditCriteria,
+  });
+
+  @override
+  State<_NextDeckPromptCard> createState() => _NextDeckPromptCardState();
+}
+
+class _NextDeckPromptCardState extends State<_NextDeckPromptCard> {
+  Offset _dragOffset = Offset.zero;
+
+  void _finishSwipe(DragEndDetails details, double width) {
+    final dx = _dragOffset.dx;
+    final velocity = details.velocity.pixelsPerSecond.dx;
+    final continueDeck = dx > width * 0.22 || velocity > 700;
+    final editCriteria = dx < -width * 0.22 || velocity < -700;
+    setState(() => _dragOffset = Offset.zero);
+    if (continueDeck) {
+      widget.onContinue();
+    } else if (editCriteria) {
+      widget.onEditCriteria();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final progress =
+            (_dragOffset.dx / (constraints.maxWidth * 0.22)).clamp(-1.0, 1.0);
+        return GestureDetector(
+          onPanUpdate: (details) => setState(() {
+            _dragOffset += Offset(details.delta.dx, details.delta.dy * 0.2);
+          }),
+          onPanEnd: (details) => _finishSwipe(details, constraints.maxWidth),
+          child: Transform.translate(
+            offset: _dragOffset,
+            child: Transform.rotate(
+              angle: _dragOffset.dx * 0.00055,
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(28),
+                  color: AppColors.white,
+                  border: Border.all(color: const Color(0xFFE7E9F8)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF35232D).withValues(alpha: 0.10),
+                      blurRadius: 22,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: Stack(
+                    children: [
+                      Column(
+                        children: [
+                          SizedBox(
+                            height: 112,
+                            width: double.infinity,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Positioned.fill(
+                                  child: CustomPaint(
+                                    painter: _NextDeckWavePainter(),
+                                  ),
+                                ),
+                                Positioned(
+                                  top: 32,
+                                  child: Container(
+                                    width: 48,
+                                    height: 48,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFFFFE4F0),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Iconsax.layer,
+                                      size: 24,
+                                      color: Color(0xFFE91E79),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Expanded(
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.fromLTRB(24, 2, 24, 20),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Deck suivant prêt',
+                                    textAlign: TextAlign.center,
+                                    style: AppTypography.font(
+                                      fontSize: 23,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.black,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'Vous avez parcouru ce lot. Il reste encore des logements disponibles pour vos dates.',
+                                    textAlign: TextAlign.center,
+                                    style: AppTypography.font(
+                                      fontSize: 13.5,
+                                      height: 1.4,
+                                      color: const Color(0xFF8C92A0),
+                                    ),
+                                  ),
+                                  if (widget.remainingCount > 0) ...[
+                                    const SizedBox(height: 18),
+                                    Text(
+                                      '${widget.remainingCount} résidence${widget.remainingCount > 1 ? 's' : ''} restante${widget.remainingCount > 1 ? 's' : ''}',
+                                      style: AppTypography.font(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.immoBrandPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                  const SizedBox(height: 22),
+                                  Wrap(
+                                    alignment: WrapAlignment.center,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    spacing: 12,
+                                    children: [
+                                      TextButton(
+                                        onPressed: widget.onEditCriteria,
+                                        child: Text(
+                                          'Modifier',
+                                          style: AppTypography.font(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
+                                            color: const Color(0xFF7B8190),
+                                          ),
+                                        ),
+                                      ),
+                                      ElevatedButton(
+                                        onPressed: widget.onContinue,
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor:
+                                              AppColors.immoBrandPrimary,
+                                          foregroundColor: AppColors.white,
+                                          elevation: 0,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 20,
+                                            vertical: 13,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(24),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          'Voir le deck suivant',
+                                          style: AppTypography.font(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (progress > 0.08)
+                        Positioned(
+                          top: 24,
+                          right: 22,
+                          child: _DeckDecisionStamp(
+                            label: 'OUI',
+                            color: const Color(0xFF1F8F3D),
+                          ),
+                        ),
+                      if (progress < -0.08)
+                        Positioned(
+                          top: 24,
+                          left: 22,
+                          child: _DeckDecisionStamp(
+                            label: 'NON',
+                            color: const Color(0xFFE53935),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _NextDeckWavePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFFFEBF3)
+      ..style = PaintingStyle.fill;
+    final path = Path()
+      ..lineTo(0, size.height * 0.88)
+      ..quadraticBezierTo(
+        size.width * 0.25,
+        size.height * 0.72,
+        size.width * 0.52,
+        size.height * 0.44,
+      )
+      ..quadraticBezierTo(
+        size.width * 0.76,
+        size.height * 0.22,
+        size.width,
+        size.height * 0.85,
+      )
+      ..lineTo(size.width, 0)
+      ..close();
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _DeckDecisionStamp extends StatelessWidget {
+  final String label;
+  final Color color;
+
+  const _DeckDecisionStamp({required this.label, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color, width: 2),
+      ),
+      child: Text(
+        label,
+        style: AppTypography.font(
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: color,
+          letterSpacing: 0.4,
+        ),
+      ),
     );
   }
 }
