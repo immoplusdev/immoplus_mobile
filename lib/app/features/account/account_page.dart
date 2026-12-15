@@ -1,4 +1,5 @@
 import 'package:immoplus/app/features/wallet/pages/wallet_page.dart';
+import 'package:immoplus/app/features/referral/pages/referral_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
@@ -361,6 +362,20 @@ class _AccountPageState extends State<AccountPage> {
             height: 1.25,
           ),
           onTap: () => context.pushNamed(WalletPage.name),
+        ),
+        SettingsTile(
+          shape: SettingsTile.shapeMiddle,
+          leading: _iconLeading(
+              Icon(Iconsax.gift, size: 20, color: _kIconColor)),
+          title: 'Parrainage',
+          titleColor: _kLabelColor,
+          trailingColor: _kTrailingColor,
+          titleStyle: AppTypography.bodyLarge.copyWith(
+            fontWeight: FontWeight.w500,
+            color: _kLabelColor,
+            height: 1.25,
+          ),
+          onTap: () => context.pushNamed(ReferralPage.name),
         ),
         SettingsTile(
           shape: SettingsTile.shapeMiddle,

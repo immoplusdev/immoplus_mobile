@@ -139,6 +139,7 @@ class _WaveNumberPageState extends State<WaveNumberPage> {
       number: number,
       collection: paymentData.productType,
       itemID: paymentData.orderID,
+      promoCode: paymentData.promoCode,
       extra: paymentData.extra,
       onSuccess: (paymentIntentData) {
         if (!mounted) return;

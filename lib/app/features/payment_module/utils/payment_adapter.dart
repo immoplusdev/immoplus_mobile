@@ -36,9 +36,7 @@ class PaymentSummary {
   factory PaymentSummary.fromReservation(ReservationModel reservation) {
     final residence = reservation.residence;
     final nights = reservation.datesReservation.length;
-    final location = [residence.commune, residence.ville]
-        .where((e) => e.trim().isNotEmpty)
-        .join(' · ');
+    final address = residence.adresse.trim();
     final images = [
       if (residence.miniature.isNotEmpty) residence.miniature,
       ...residence.images.where((e) => e != residence.miniature),
@@ -46,7 +44,7 @@ class PaymentSummary {
 
     return PaymentSummary(
       title: residence.nom,
-      subtitle: location.isEmpty ? null : location,
+      subtitle: address.isEmpty ? null : address,
       badge: nights > 0 ? '$nights nuit${nights > 1 ? 's' : ''}' : null,
       dateRange: _formatRange(reservation.dateDebut, reservation.dateFin),
       reference: reservation.codeReservation.isEmpty
@@ -77,11 +75,13 @@ class PaymentPageAdapter<T> {
   int amount;
   T? extra;
   PaymentSummary? summary;
+  String? promoCode;
   PaymentPageAdapter({
     required this.itemId,
     required this.collection,
     required this.amount,
     this.extra,
     this.summary,
+    this.promoCode,
   });
 }

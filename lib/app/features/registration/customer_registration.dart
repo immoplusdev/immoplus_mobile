@@ -91,6 +91,76 @@ class _CustomerRegistrationState extends State<CustomerRegistration> {
     super.initState();
   }
 
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    _cguNotifier.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submitRegistration() async {
+    if (!_validateFields()) return;
+
+    if (!_cguNotifier.value) {
+      CustomPopup.toast(
+        text: "Les Conditions d'utilisation ne sont pas approuvées",
+        toastPosition: EasyLoadingToastPosition.bottom,
+      );
+      return;
+    }
+
+    String? fileId;
+    try {
+      if (fileUploaderControllerPhotoIdentite.file != null) {
+        CustomPopup.showLoagingToast(text: "Envoi de l'image...");
+        FileDataModel fileDataModel =
+            await fileUploaderControllerPhotoIdentite.upladFile();
+        fileId = fileDataModel.data!.id;
+        EasyLoading.dismiss();
+      }
+    } catch (e) {
+      EasyLoading.dismiss();
+    }
+
+    final formattedBirthDate = DateFormat('yyyy-MM-dd').format(_birthDate!);
+
+    if (widget.data.challengeId != null && widget.data.otp != null) {
+      if (!mounted) return;
+      context.read<RgistrationCubitCubit>().completePhoneChallengeRegistration(
+            challengeId: widget.data.challengeId!,
+            otp: widget.data.otp!,
+            profile: PhoneChallengeProfileDto(
+              firstName: _formController.firstName!.text.trim(),
+              lastName: _formController.lastName!.text.trim(),
+              birthDate: formattedBirthDate,
+              proKind: null,
+            ),
+          );
+      return;
+    }
+
+    final email = _formController.email!.text.trim();
+    final password = _formController.password!.text.trim();
+
+    final body = CustomerRegistrationBody(
+      avatar: fileId,
+      firstName: _formController.firstName!.text,
+      lastName: _formController.lastName!.text,
+      email: email.isEmpty ? null : email,
+      token: widget.data.token,
+      phoneNumber: PhoneNumberHandler.formatPhoneNumber(
+          _formController.phoneNumber!.text.replaceAll(" ", "")),
+      password: password.isEmpty ? null : password,
+      provider: widget.data.provider,
+      birthDate: formattedBirthDate,
+    );
+
+    if (!mounted) return;
+    context.read<RgistrationCubitCubit>().createCustomerAccount(
+          customerRegistrationBody: body,
+        );
+  }
+
   InputBorder _fieldBorder({Color? color, double width = 1, double? radius}) =>
       OutlineInputBorder(
         borderRadius: BorderRadius.circular(radius ?? radiusButton),
@@ -343,6 +413,7 @@ class _CustomerRegistrationState extends State<CustomerRegistration> {
                     ),
                     const Gap(10),
                     _buildBirthDateField(),
+                    const Gap(14),
                     if (_hasFieldError) ...[
                       const Gap(8),
                       Padding(
@@ -446,98 +517,17 @@ class _CustomerRegistrationState extends State<CustomerRegistration> {
                   const Gap(16),
                   BlocBuilder<RgistrationCubitCubit, RegistrationCubitState>(
                     builder: (context, state) {
-                      return CustomLoadingButtom(
-                        isLoading: (state is REGISTRATION_LOADING),
-                        onClick: ((state is REGISTRATION_LOADING))
-                            ? null
-                            : () async {
-                                if (_validateFields()) {
-                                  if (!_cguNotifier.value) {
-                                    CustomPopup.toast(
-                                        text:
-                                            "Les Conditions d'utilisation ne sont pas approuvées",
-                                        toastPosition:
-                                            EasyLoadingToastPosition.bottom);
-                                  } else {
-                                    String? fileId;
-                                    try {
-                                      if (fileUploaderControllerPhotoIdentite
-                                              .file !=
-                                          null) {
-                                        CustomPopup.showLoagingToast(
-                                            text: "Envoi de l'image...");
-                                        FileDataModel fileDataModel =
-                                            await fileUploaderControllerPhotoIdentite
-                                                .upladFile();
-                                        fileId = fileDataModel.data!.id;
-                                        EasyLoading.dismiss();
-                                      }
-                                    } catch (e) {
-                                      EasyLoading.dismiss();
-                                    }
-
-                                    final formattedBirthDate =
-                                        DateFormat('yyyy-MM-dd')
-                                            .format(_birthDate!);
-
-                                    if (widget.data.challengeId != null &&
-                                        widget.data.otp != null) {
-                                      if (!context.mounted) return;
-                                      context
-                                          .read<RgistrationCubitCubit>()
-                                          .completePhoneChallengeRegistration(
-                                            challengeId:
-                                                widget.data.challengeId!,
-                                            otp: widget.data.otp!,
-                                            profile: PhoneChallengeProfileDto(
-                                              firstName: _formController
-                                                  .firstName!.text
-                                                  .trim(),
-                                              lastName: _formController
-                                                  .lastName!.text
-                                                  .trim(),
-                                              birthDate: formattedBirthDate,
-                                              proKind: null,
-                                            ),
-                                          );
-                                      return;
-                                    }
-
-                                    final email =
-                                        _formController.email!.text.trim();
-                                    final password =
-                                        _formController.password!.text.trim();
-
-                                    final body = CustomerRegistrationBody(
-                                        avatar: fileId,
-                                        firstName:
-                                            _formController.firstName!.text,
-                                        lastName:
-                                            _formController.lastName!.text,
-                                        email: email.isEmpty ? null : email,
-                                        token: widget.data.token,
-                                        phoneNumber: PhoneNumberHandler
-                                            .formatPhoneNumber(_formController
-                                                .phoneNumber!.text
-                                                .replaceAll(" ", "")),
-                                        password:
-                                            password.isEmpty ? null : password,
-                                        provider: widget.data.provider,
-                                        birthDate: formattedBirthDate);
-
-                                    if (!context.mounted) return;
-                                    context
-                                        .read<RgistrationCubitCubit>()
-                                        .createCustomerAccount(
-                                          customerRegistrationBody: body,
-                                          //fileID: fileId,
-                                        );
-                                  }
-                                }
-
-                                //context.go('/homePage');
-                              },
-                        text: "créer mon compte",
+                      final isLoading = state is REGISTRATION_LOADING;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          CustomLoadingButtom(
+                            isLoading: isLoading,
+                            onClick:
+                                isLoading ? null : () => _submitRegistration(),
+                            text: "créer mon compte",
+                          ),
+                        ],
                       );
                     },
                   ),

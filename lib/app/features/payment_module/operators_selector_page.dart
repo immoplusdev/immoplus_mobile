@@ -27,6 +27,8 @@ import 'package:immoplus/app/features/payment_module/stripe_result_route.dart';
 import 'package:immoplus/app/features/payment_module/utils/payment_adapter.dart';
 import 'package:immoplus/app/features/payment_module/widgets/payment_gallery.dart';
 import 'package:immoplus/app/features/payment_module/widgets/payment_summary_skeleton.dart';
+import 'package:immoplus/app/features/referral/data/referral_models.dart';
+import 'package:immoplus/app/features/referral/widgets/referral_promo_code_section.dart';
 import 'package:immoplus/app/widgets/operator_payment.dart';
 import 'package:iconsax/iconsax.dart';
 
@@ -46,6 +48,21 @@ class _OperatorsSelectorPageState extends State<OperatorsSelectorPage> {
   late int _amount = widget.paymentPageAdapter.amount;
   bool _summaryLoading = false;
   PendingPaystackPayment? _pendingPaystack;
+  ReferralValidationResult? _promoValidation;
+
+  bool get _supportsPromoCode =>
+      widget.paymentPageAdapter.collection == ProductType.reservations.name;
+
+  String? get _appliedPromoCode =>
+      _promoValidation?.valid == true ? _promoValidation?.code : null;
+
+  int get _effectiveAmount {
+    final promo = _promoValidation;
+    if (promo != null && promo.valid && promo.amountAfterDiscount > 0) {
+      return promo.amountAfterDiscount;
+    }
+    return _amount;
+  }
 
   @override
   void initState() {
@@ -105,9 +122,11 @@ class _OperatorsSelectorPageState extends State<OperatorsSelectorPage> {
     }
     context.read<PaymentCubit>().init();
     OrderPaymentController.selectedOperator = operator;
+    widget.paymentPageAdapter.promoCode = _appliedPromoCode;
+    widget.paymentPageAdapter.amount = _effectiveAmount;
     getIt<AnalyticsService>().logAddPaymentInfo(
       paymentType: operator.value,
-      value: widget.paymentPageAdapter.amount.toDouble(),
+      value: _effectiveAmount.toDouble(),
       itemId: widget.paymentPageAdapter.itemId,
     );
 
@@ -129,6 +148,7 @@ class _OperatorsSelectorPageState extends State<OperatorsSelectorPage> {
       MaterialPageRoute(
         builder: (_) => PaystackPaymentPage(
           paymentPageAdapter: widget.paymentPageAdapter,
+          promoCode: _appliedPromoCode,
           initialPendingReference: initialPendingReference,
         ),
       ),
@@ -149,6 +169,7 @@ class _OperatorsSelectorPageState extends State<OperatorsSelectorPage> {
           itemId: widget.paymentPageAdapter.itemId,
           paymentMethod: OrderPaymentController.selectedOperator.value,
           paymentCredentials: '',
+          promoCode: _appliedPromoCode,
         ),
       );
 
@@ -223,6 +244,7 @@ class _OperatorsSelectorPageState extends State<OperatorsSelectorPage> {
   @override
   Widget build(BuildContext context) {
     final amount = _amount;
+    final payableAmount = _effectiveAmount;
     final summary = _summary;
 
     return Scaffold(
@@ -271,6 +293,16 @@ class _OperatorsSelectorPageState extends State<OperatorsSelectorPage> {
                       const SizedBox(height: 14),
                       _buildPendingPaystackBanner(_pendingPaystack!),
                     ],
+                    if (_supportsPromoCode) ...[
+                      const SizedBox(height: 20),
+                      ReferralPromoCodeSection(
+                        reservationAmount: amount,
+                        initialCode: widget.paymentPageAdapter.promoCode,
+                        onValidationChanged: (result) {
+                          setState(() => _promoValidation = result);
+                        },
+                      ),
+                    ],
                     const SizedBox(height: 24),
                     Text(
                       'Payer avec',
@@ -315,7 +347,7 @@ class _OperatorsSelectorPageState extends State<OperatorsSelectorPage> {
                           ),
                         )
                       : Text(
-                          'Payer ${_group(amount, '.')} F',
+                          'Payer ${_group(payableAmount, '.')} F',
                           style: AppTypography.font(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,

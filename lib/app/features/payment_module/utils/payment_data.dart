@@ -13,6 +13,7 @@ class PaymentData extends InheritedWidget {
     required this.productType,
     required this.orderID,
     this.extra,
+    this.promoCode,
   }) : super(child: child);
 
   final Widget child;
@@ -20,6 +21,7 @@ class PaymentData extends InheritedWidget {
   final String productType;
   final String orderID;
   final Object? extra;
+  final String? promoCode;
   static PaymentData? of(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<PaymentData>();
   }

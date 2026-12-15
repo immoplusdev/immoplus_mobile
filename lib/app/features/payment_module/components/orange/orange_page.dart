@@ -12,12 +12,14 @@ class OrangePage extends StatefulWidget {
     required this.orderID,
     required this.amount,
     this.extra,
+    this.promoCode,
   });
 
   final String productType;
   final String orderID;
   final int amount;
   final Object? extra;
+  final String? promoCode;
 
   @override
   State<OrangePage> createState() => _OrangePageState();
@@ -45,6 +47,7 @@ class _OrangePageState extends State<OrangePage> {
       orderID: widget.orderID,
       amount: widget.amount,
       extra: widget.extra,
+      promoCode: widget.promoCode,
       child: ListenableBuilder(
         listenable: _controller,
         builder: (context, _) {

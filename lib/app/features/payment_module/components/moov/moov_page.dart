@@ -11,12 +11,14 @@ class MoovPage extends StatefulWidget {
     required this.orderID,
     required this.amount,
     this.extra,
+    this.promoCode,
   });
 
   final String productType;
   final String orderID;
   final int amount;
   final Object? extra;
+  final String? promoCode;
 
   @override
   State<MoovPage> createState() => _MoovPageState();
@@ -44,6 +46,7 @@ class _MoovPageState extends State<MoovPage> {
       orderID: widget.orderID,
       amount: widget.amount,
       extra: widget.extra,
+      promoCode: widget.promoCode,
       child: ListenableBuilder(
         listenable: _controller,
         builder: (context, _) {

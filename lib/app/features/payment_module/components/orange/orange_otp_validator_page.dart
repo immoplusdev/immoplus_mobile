@@ -166,6 +166,7 @@ class _OrangeOptValidatorPageState extends State<OrangeOptValidatorPage> {
       collection: paymentData.productType,
       itemID: paymentData.orderID,
       otp: _otp,
+      promoCode: paymentData.promoCode,
       extra: paymentData.extra,
       onSuccess: (paymentIntentData) {
         if (!mounted) return;

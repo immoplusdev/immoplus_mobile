@@ -137,6 +137,7 @@ class _MoovNumberPageState extends State<MoovNumberPage> {
       number: number,
       collection: paymentData.productType,
       itemID: paymentData.orderID,
+      promoCode: paymentData.promoCode,
       extra: paymentData.extra,
       onSuccess: (paymentIntentData) {
         if (!mounted) return;
