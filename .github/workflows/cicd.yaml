@@ -3,7 +3,7 @@ name: Deploy iOS to TestFlights
 on:
   push:
     branches:
-      - develop
+      - ci/develop
   workflow_dispatch:
     inputs:
       environment:
